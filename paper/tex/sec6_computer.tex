@@ -1,0 +1,458 @@
+
+\section{The computer certificate}\label{sec:computer}
+
+This section proves the computer-assisted step of Theorem~\ref{thm:main}. We use the normalisation \eqref{eq:normal}
+and its coordinates $(s,\gamma,u)$, and write $\flux=\flux(s,\gamma,u)$ for the depth flux of Lemma~\ref{lem:flux}.
+A \emph{box} is a set $B=[s_-,s_+]\times[\gamma_-,\gamma_+]$ of the parameters $(s,\gamma)$. Since $\gamma\le\pi/2$ in
+\eqref{eq:normal}, we write $(s,\gamma)\in B$ only for the points of $B$ with $\gamma\le\pi/2$.
+
+For a box $B$ and a number $0<u_B\le1/4$, let $a_-=1/(1+e^{s_+})$ and $\mu_-=1/(1+e^{\max(s_+,-s_-)})$ be the least
+values of $a$ and $\mu$ on $B$, and put $\beta_B=2^{34}\mu_-^{-2}u_B\bigl(2+\log(1/u_B)\bigr)$ (Lemma~\ref{lem:prefix}). If
+$\gamma_-\ge0.53$, then $\sin\gamma\ge\sin\gamma_-$ on $B$, and $\beta_B$ is instead the smaller of this number and
+\[
+  u_B\Bigl(\frac{64}{\sin^4\gamma_-}\bigl(1+\log(1/u_B)\bigr)+\frac{4096}{a_-^2\sin^8\gamma_-}\Bigr),
+\]
+which bounds $\int_0^{u_B}|\flux|\,du$ by Lemma~\ref{lem:mixededge}. Hence, by Lemma~\ref{lem:prefix} (as $\mu\ge\mu_-$
+on $B$), or by Lemma~\ref{lem:mixededge} when $\gamma_-\ge0.53$ (as $a\ge a_-$ and $\sin\gamma\ge\sin\gamma_-$ on $B$,
+and $\int_0^{u_B}\log(1/u)\,du=u_B(1+\log(1/u_B))$),
+\begin{equation}\label{eq:betaB}
+  \sup_{0<u\le u_B}\int_u^{u_B}|\flux(s,\gamma,u')|\,du'\le\beta_B\qquad\text{for every }(s,\gamma)\in B.
+\end{equation}
+
+\begin{proposition}\label{prop:certificate}
+For each box $B$ of the cover of Section~\ref{sec:covers} there are numbers $0<u_B\le1/4$ and $\bB>\beta_B\ge0$, with
+$\beta_B$ as above, such that for every $(s,\gamma)\in B$:
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $\marg(s,\gamma,u)>0$ for every $u\ge u_B$;
+\item $\marg(s,\gamma,u_B)\ge \bB$.
+\end{enumerate}
+\end{proposition}
+
+The numbers $u_B$, $\bB$ and $\beta_B$ are computed by the program (Section~\ref{sec:certproof} gives the smallest
+value of $\bB-\beta_B$).
+
+\subsection{The cover}\label{sec:covers}
+By Lemma~\ref{lem:smallmass} only $|s|\le25/3$ is needed, and $\gamma\in[0,\pi/2]$ by \eqref{eq:normal}.
+
+The \emph{cover} consists of the $168$ boxes of Table~\ref{tab:cover}, in three regions: the corner
+$0\le\gamma\le2^{-20}$, the rows in $\log\gamma$, and the large angles $0.53\le\gamma\le1.571$. Inside each
+region the boxes tile it: in each row the intervals of $s$ share their end points and run from $-25/3$ to $25/3$, and
+consecutive rows share an edge, as Table~\ref{tab:cover} shows. The two large-angle rows are cut into $25$ intervals
+of length $2/3$ and $17$ intervals of length $50/51$, and each covers $[-25/3,25/3]$. The rows in $\log\gamma$ are twelve
+of width $1.1$ and one of width $1$, and together they run from $-14.83$ to $-0.63$. The regions overlap at their two
+seams, since $e^{-0.63}>0.532>0.53$ and $e^{-14.83}<4\cdot10^{-7}<2^{-20}$, and $1.571>\pi/2$. Hence the boxes cover
+$[-25/3,25/3]\times[0,\pi/2]$. On the rows the computation uses $\log\gamma$ as its
+coordinate. The corner boxes contain $\gamma=0$ (equal depths). Figure~\ref{fig:boxes} shows the cover.
+
+\begin{figure}[ht]
+\centering
+\input{figures/fig3_proof_map.tex}
+\caption{The $168$ boxes of the computer step. Horizontal: $s=\log(a_2/a_1)$; vertical: the angle $\gamma$, on a
+logarithmic scale below $0.53$; the bottom band is the corner $0\le\gamma\le2^{-20}$. For each box,
+Proposition~\ref{prop:certificate} (computer-assisted) and Lemma~\ref{lem:prefix} or~\ref{lem:mixededge} give $\marg>0$
+at its points with $\gamma\le\pi/2$ and every depth $u>0$ (Section~\ref{sec:proof}). The colour and pattern show the method: the
+coordinate in $\gamma$ and the lemma used at small depth. Grey:
+$|s|>25/3$, covered by Lemma~\ref{lem:smallmass}.}\label{fig:boxes}
+\end{figure}
+
+
+\subsection{The chain in depth}\label{sec:chain}
+Fix a box $B$. We use break points $u_B=u_0<u_1<\dots<u_N$ as follows.
+\begin{enumerate}[label=(\roman*)]
+\item \emph{The top}: $u_{N-1}=e^{1/2}$ and $u_N=\infty$.
+\item \emph{Cells}: the intervals $[e^{-3/2},e^{1/2}],[e^{-7/2},e^{-3/2}],\dots,[e^{-19/2},e^{-15/2}]$ (down to
+  $[e^{-27/2},e^{-23/2}]$ for the $42$ boxes with $\gamma\ge0.53$); so $u_{k+1}=e^2u_k$ on the cells.
+\item \emph{Low pieces (small depth $u$, near the real axis)}: below the cells, the intervals $[e^{-1}u_{k+1},u_{k+1}]$ down to $u_0=u_B$, where $u_B$ is the
+  first of the numbers $e^{-19/2},e^{-21/2},\dots$ (or $e^{-27/2},e^{-29/2},\dots$) for which the number $\beta_B$ defined
+  before Proposition~\ref{prop:certificate} is at most $1/2000$.
+\end{enumerate}
+By Lemma~\ref{lem:flux} and Lemma~\ref{lem:anchor}, for $(s,\gamma)\in B$,
+\begin{equation}\label{eq:atub}
+  \marg(s,\gamma,u)\ \ge\ \done-\kz-\int_u^{u_N}\flux(s,\gamma,t)\,dt\qquad(u_B\le u<u_N).
+\end{equation}
+The integral converges, as Lemma~\ref{lem:anchor} requires: by Lemma~\ref{lem:top} below, $u^2\flux(s,\gamma,u)$ is
+bounded for $u\ge e^{1/2}$, so $\flux=O(u^{-2})$ as $u\to\infty$.
+
+\emph{Nodes and partners.} We call the two poles and the zero of $S=S_{s,\gamma,u}$ its \emph{nodes}: $\pole_1=-iu$, $\pole_2=-iu+e^{-i\gamma}$ and
+$z_0=-iu+a\,e^{-i\gamma}$, with $a=1/(1+e^s)$ and $b=1-a$ as in \eqref{eq:normal}. The interpolation bounds of Section~\ref{sec:cells} need $\flux$ at complex values of $(s,\gamma,u)$. Each node $c$ has a
+\emph{partner} $c^\#$: $\pole_1^\#=iu$, $\pole_2^\#=iu+e^{i\gamma}$, $z_0^\#=iu+a\,e^{i\gamma}$. The partners are analytic
+in $(s,\gamma,u)$ where $1+e^s\ne0$ (in particular for $|\operatorname{Im}s|<\pi$), and they equal $\bar\pole_1$,
+$\bar\pole_2$, $\bar z_0$ when the parameters are real; so $c^\#$ is the analytic continuation of $\bar c$ in the
+parameters. For real parameters and real $x$ we have $\overline{\operatorname{Log}(x-c)}=\operatorname{Log}(x-\bar c)$
+and $\overline{1/(x-c)}=1/(x-\bar c)$ for every $c\notin\R$. Hence, by Lemma~\ref{lem:ratlog}, the integrand
+$|v_S(x)|^2-\kz|S(x)|^2$ of the flux (Lemma~\ref{lem:flux}) is a finite expression $H(x)$ built from the masses, the
+factors $1/(x-c)$ and $\operatorname{Log}(x-c)$ with $c$ a node or a partner, and constants $\operatorname{Log}(c'-c)$
+with one of $c,c'$ a node and the other a partner. Form $v_S$ and its conjugate using Lemma~\ref{lem:ratlog}.
+Replace conjugate nodes by partners and conjugate masses $\bar a,\bar b$ by $a,b$; retain the respective constants
+$i/2$ and $-i/2$. This defines $H(x)$ for complex parameters, the integrand \emph{written with partners}.
+The logarithm branches are those of Lemma~\ref{lem:analytic-window}: for $\operatorname{Log}(x-c)$ at a node use
+$\arg(x-c)\in(-\pi/2,3\pi/2)$, and at a partner use $\arg(x-c^\#)\in(-3\pi/2,\pi/2)$.
+Each constant logarithm is continued from its half-plane at real parameters, with cut $i[0,\infty)$ for an argument
+$c-c'^\#$ and $-i[0,\infty)$ for $c'^\#-c$. A path of integration is \emph{admissible} if it equals $\R$ outside a bounded
+set and meets none of the vertical rays that run down from the nodes and up from the partners
+(Lemma~\ref{lem:analytic-window}); for real parameters $\R$ itself is admissible.
+
+Because the cover extends slightly beyond $\pi/2$, the following lemma also defines the flux for those larger angles.
+\begin{lemma}\label{lem:top}
+Let $s$ and $\gamma$ be real, $0\le\gamma\le\pi$. For $\tilde u\ge0$ let $\flux_{\tilde u}$ be the boundary integral of
+Lemma~\ref{lem:flux} for the function $-a/(z+i)-b/(z+i-\tilde ue^{-i\gamma})$, with $a,b$ as in \eqref{eq:normal}, and
+let $\flux(s,\gamma,u)$ be that integral for the function \eqref{eq:normal} also when $\gamma>\pi/2$. Then
+$u^2\flux(s,\gamma,u)=\tilde u^{-1}\flux_{\tilde u}$ for $u>0$ and $\tilde u=1/u$, and $\tilde u\mapsto\tilde u^{-1}\flux_{\tilde u}$
+extends analytically to the disc $|\tilde u|<1$. In particular $u^2\flux(s,\gamma,u)$ is bounded for $u\ge e^{1/2}$.
+\end{lemma}
+
+\begin{proof}
+The boundary integral of Lemma~\ref{lem:flux} is homogeneous of degree $-1$ in the configuration: dilation by a factor
+$\lambda>0$ divides $S$ and $v_S$ by $\lambda$ (with $x$ replaced by $x/\lambda$) and multiplies $dx$ by $\lambda$.
+Dilation by $\lambda=\tilde u=1/u$ takes the poles $-iu$ and $-iu+e^{-i\gamma}$ of \eqref{eq:normal} to $-i$ and
+$-i+\tilde ue^{-i\gamma}$, so $\flux_{\tilde u}=u\,\flux(s,\gamma,u)$; this is the first claim. The zero of this function is
+$-i+a\tilde ue^{-i\gamma}$. For $|\tilde u|<1$ the offsets $\tilde ue^{-i\gamma}$ and $a\tilde ue^{-i\gamma}$ of the
+nodes from $-i$, and those of the partners from $i$, $\tilde ue^{i\gamma}$ and $a\tilde ue^{i\gamma}$, have modulus less
+than $1$ (as $0<a<1$), so the nodes lie in the lower half-plane and the partners in the upper one. Let $H(x)$ be the
+integrand of the flux written with partners (above).
+It contains no difference of two nodes: its denominators are differences of $x$ and a node or a partner, and each of
+its constant logarithms has one node and one partner in its argument. So no factor of $H$ is singular when the three
+nodes merge at $\tilde u=0$, and the argument of Appendix~\ref{app:analytic} (Fubini and Morera) shows that
+$\flux_{\tilde u}$ is analytic on $|\tilde u|<1$. At $\tilde u=0$ the masses add up to $1$ and the multiplicities, $+1$
+for the zero and $-1$ for each pole, add up to $-1$, so $H$ is the integrand of the single pole $-1/(z+i)$, whose flux is $0$
+(Remark~\ref{rem:onepole}). Hence $\flux_0=0$, and $\tilde u^{-1}\flux_{\tilde u}$ is analytic on $|\tilde u|<1$; in
+particular it is bounded on $[0,e^{-1/2}]$.
+\end{proof}
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.40\textwidth}r}
+\toprule
+Angles & Intervals of $s$ & Boxes \\
+\midrule
+$0\le\gamma\le2^{-20}$ & $9$ intervals, end points $\pm\frac{25}{3},\pm\frac{175}{27},\pm\frac{125}{27},\pm\frac{25}{9},\pm\frac{25}{27}$ & $9$ \\
+$-14.83\le\log\gamma\le-0.63$, in $13$ rows: $[-14.83,-13.73],\dots,[-2.73,-1.63]$ (width $1.1$) and $[-1.63,-0.63]$
+ & the same $9$ intervals in each row & $117$ \\
+$0.53\le\gamma\le1$ & $25$ intervals of length $2/3$ & $25$ \\
+$1\le\gamma\le1.571$ & $17$ intervals of length $50/51$ & $17$ \\
+\midrule
+ & & $168$ \\
+\bottomrule
+\end{tabular}
+\caption{The cover (Figure~\ref{fig:boxes}).}\label{tab:cover}
+\end{table}
+
+For $u_k\le u\le u_{k+1}$ write $I_k(u)=\int_u^{u_{k+1}}\flux\,dt$, a function of $(s,\gamma)\in B$ as well.
+
+\begin{lemma}\label{lem:chain}
+Suppose that for every $(s,\gamma)\in B$
+\begin{equation}\label{eq:chain}
+  I_k(u)+\sum_{j>k}I_j(u_j)<\done-\kz\quad\text{for every $k$ and every $u\in[u_k,u_{k+1}]$,}\qquad
+  \done-\kz-\sum_{j\ge0}I_j(u_j)\ge \bB .
+\end{equation}
+Then \textup{(a)} and \textup{(b)} of Proposition~\ref{prop:certificate} hold on $B$.
+\end{lemma}
+
+\begin{proof}
+For $u\in[u_k,u_{k+1}]$ the first sum in \eqref{eq:chain} equals $\int_u^{u_N}\flux\,dt$, so \eqref{eq:atub} gives
+$\marg(s,\gamma,u)>0$ for every $u\ge u_B$, since $u_N=\infty$. The second inequality is
+\eqref{eq:atub} at $u=u_B$.
+\end{proof}
+
+The program verifies \eqref{eq:chain} with explicit upper bounds for the integrals $I_k$. On the cells and at the top
+these bounds are polynomials in the parameters plus a constant, and the sum over $j>k$ is kept as one polynomial, so
+that its maximum over $B$ is taken once rather than as a sum of separate maxima. On a low piece the bound is a
+constant: the length of the piece times an upper bound for $|\flux|$ on $B\times[u_k,u_{k+1}]$. For it, $B$ is split
+into $1$, $4$ or $16$ equal sub-boxes ($1$, $2$ or $4$ equal parts in $s$ and in $\gamma$, or $\log\gamma$ on the rows),
+and the largest sub-box bound is used. In the corner boxes the $\gamma$-range $[0,2^{-20}]$ of a low piece $[u_k,u_{k+1}]$ is
+first cut at the points $2^{-20}4^{-j}$ ($j\ge1$) that are at least $u_{k+1}$, and each part into equal parts; this keeps
+the bound sharp and plays no role in its validity. The final check is $\bB-\beta_B>0$, with $\beta_B$ as in
+Proposition~\ref{prop:certificate}. Over the $168$ boxes, $u_B$ lies between $e^{-52.5}$ and
+$e^{-17.5}$ and $\beta_B$ is at most $1/2000$.
+
+\subsection{Polynomial bounds on a cell}\label{sec:cells}
+On a cell $[u_k,u_{k+1}]$ put $u=u_{k+1}e^{\xi_3-1}$, $\xi_3\in[-1,1]$, write $s$ and $\gamma$ (or $\log\gamma$) as affine images of
+$\xi_1,\xi_2\in[-1,1]$ and set
+\[
+  \flux_\xi(\xi_1,\xi_2,\xi_3)=u\,\flux\bigl(s(\xi_1),\gamma(\xi_2),u\bigr),\qquad\text{so that}\qquad
+  \int_{u}^{u_{k+1}}\flux\,dt=\int_{\xi_3}^1 \flux_\xi\,d\xi_3' .
+\]
+At the top we use the variable $\tilde u=1/u=e^{-1/2}(1-\xi_3)/2$ and set
+$\flux_\xi(\xi_1,\xi_2,\xi_3)=\tfrac12e^{-1/2}\,\tilde u^{-1}\flux_{\tilde u}$, with $\flux_{\tilde u}$ as in
+Lemma~\ref{lem:top}; then $\int_{\xi_3}^1\flux_\xi\,d\xi_3'=\int_{u(\xi_3)}^\infty\flux\,dt$.
+
+The program replaces $\flux_\xi$ by its tensor Chebyshev interpolant $\hat \flux_\xi$ of degrees $(n_1,n_2,n_3)$ at the points of the
+first kind $\cos\bigl((2j+1)\pi/(2n+2)\bigr)$, $0\le j\le n$, and bounds $|\flux_\xi-\hat \flux_\xi|$ by the following lemmas.
+For $\upsilon>1$ let $E_\upsilon$ be the closed region bounded by the ellipse with foci $\pm1$ and semi-axes
+$(\upsilon\pm \upsilon^{-1})/2$. The ellipses used for $\xi_3$ all have $\upsilon=5/2$; those for $\xi_1$ and $\xi_2$ have $\upsilon$ between $11/5$ and $5/2$ on
+the cells. At the top, $\upsilon=3$ for $\xi_1$ on the corner and row boxes and $\upsilon=5$ on the large boxes, and $\upsilon$ lies between
+$2$ and $5$ for $\xi_2$.
+
+\begin{lemma}\label{lem:cheb}
+Let $\chi$ be analytic on a neighbourhood of $E_\upsilon$ with $|\chi|\le M$ there, and let $\chi_n$ be its polynomial
+interpolant of degree $n$ at the $n+1$ points of the first kind. Then
+$\max_{[-1,1]}|\chi-\chi_n|\le4M\upsilon^{-n}/(\upsilon-1)$.
+\end{lemma}
+
+\begin{proof}
+The map $\tau\mapsto(\tau+\tau^{-1})/2$ sends the annulus $\upsilon^{-1}\le|\tau|\le \upsilon$ onto $E_\upsilon$, and the circle
+$|\tau|=\upsilon$ onto its boundary. So $\tilde\chi(\tau)=\chi((\tau+\tau^{-1})/2)$ is analytic on a neighbourhood of the
+annulus, with $\tilde\chi(\tau)=\tilde\chi(1/\tau)$ and $|\tilde\chi|\le M$ on $|\tau|=\upsilon$. Its Laurent series
+$\tilde\chi=\sum_{k\in\mathbb Z}\hat b_k\tau^k$ has $\hat b_{-k}=\hat b_k$
+and, by Cauchy's estimate on $|\tau|=\upsilon$, $|\hat b_k|\le M\upsilon^{-k}$ for $k\ge0$. Since $T_k(\cos\theta)=\cos k\theta$, putting
+$\tau=e^{i\theta}$ gives $\chi=\sum_{k\ge0}\hat a_kT_k$ on $[-1,1]$ with $\hat a_0=\hat b_0$ and $\hat a_k=2\hat b_k$, so $|\hat a_k|\le2M\upsilon^{-k}$ for $k\ge1$
+(see also~\cite[Theorem~8.1]{Trefethen}); the series converges uniformly on $[-1,1]$. At the points
+$x_j=\cos\theta_j$, $\theta_j=(2j+1)\pi/(2n+2)$, we have $T_k(x_j)=\cos(k\theta_j)$. For $k>n$ write
+$k=2(n+1)q\pm k'$ with $0\le k'\le n+1$; since $(2n+2)q\theta_j=(2j+1)q\pi$, we get $\cos(k\theta_j)=(-1)^q\cos(k'\theta_j)$,
+and $\cos((n+1)\theta_j)=0$. So at the interpolation points $T_k$ agrees with $\pm T_{k'}$ for one $k'\le n$, or with $0$.
+Hence $\chi-\chi_n=\sum_{k>n}\hat a_k(T_k-\tilde T_k)$, where $\tilde T_k$ is $\pm T_{k'}$ or $0$, and
+$\max_{[-1,1]}|\chi-\chi_n|\le2\sum_{k>n}|\hat a_k|\le4M\upsilon^{-n}/(\upsilon-1)$.
+\end{proof}
+
+\begin{lemma}\label{lem:tensor}
+Let $\mathcal{L}_n=1+\frac2\pi\log(n+1)$. For every $n\ge1$, $\mathcal{L}_n$ is an upper bound for the Lebesgue constant of
+interpolation at the $n+1$ points of the first kind (classical; see~\cite[(13)]{Ibrahimoglu}, where $n$ is also the degree).
+Let $\Pi_1$, $\Pi_2$, $\Pi_3$ denote interpolation in $\xi_1$, $\xi_2$, $\xi_3$. Let $M_3\ge|\flux_\xi|$ on
+($\xi_3\in E_{\upsilon_3}$)$\times$($\xi_1,\xi_2\in[-1,1]$), let $M_2\ge|\flux_\xi|$ on
+($\xi_2\in E_{\upsilon_2}$)$\times$($\xi_1\in[-1,1]$)$\times$($\xi_3$ at the interpolation points), and let $M_1\ge|\flux_\xi|$ on
+($\xi_1\in E_{\upsilon_1}$)$\times$($\xi_2\in[-1,1]$)$\times$($\xi_3$ at the interpolation points), $\flux_\xi$ being analytic in the
+complex variable on each of these sets. Then on $[-1,1]^3$
+\[
+  |\flux_\xi-\hat \flux_\xi|\le \mathrm{Err}:=\mathrm{Err}_3+\mathcal{L}_{n_3}\mathrm{Err}_2+\mathcal{L}_{n_3}\mathcal{L}_{n_2}\mathrm{Err}_1,\qquad \mathrm{Err}_m=4M_m\upsilon_m^{-n_m}/(\upsilon_m-1).
+\]
+\end{lemma}
+
+\begin{proof}
+$\hat \flux_\xi=\Pi_3\Pi_2\Pi_1\flux_\xi$ and $\flux_\xi-\hat \flux_\xi=(\flux_\xi-\Pi_3\flux_\xi)+\Pi_3(\flux_\xi-\Pi_2\flux_\xi)+\Pi_3\Pi_2(\flux_\xi-\Pi_1\flux_\xi)$. The interpolant in $\xi_3$ uses only the values
+at the interpolation points in $\xi_3$, and its norm is at most $\mathcal{L}_{n_3}$; likewise in $\xi_2$. Apply
+Lemma~\ref{lem:cheb} to each term.
+\end{proof}
+
+The interpolation degrees satisfy $1\le n_1\le20$, $1\le n_2\le45$ and $1\le n_3\le46$ (the degrees of each box are recorded
+in its certificate log; see Code and data). $\mathrm{Err}<10^{-3}$ on every cell and at the top.
+
+\begin{lemma}\label{lem:analytic}
+For real values of the other two variables, $\flux_\xi$ extends analytically in each variable to the region used for it in
+Lemma~\ref{lem:tensor}, provided that on that region the nodes of $S$ stay in the lower half-plane and their partners
+stay in the upper half-plane (proof in Appendix~\ref{app:flux}). At the top cell this holds in the variable $\tilde u$ also
+through $\tilde u=0$, where the nodes merge (Lemma~\ref{lem:top}).
+\end{lemma}
+
+Analyticity on the interpolation regions follows from Lemma~\ref{lem:analytic} where the following separation tests hold,
+and from Lemma~\ref{lem:analytic-window} for the exceptional regions in $s$. The program checks each closed region together
+with the complex balls that cover its boundary curve (used below for $M_1$, $M_2$, $M_3$). At the top cell it checks that every offset of the proof of
+Lemma~\ref{lem:top} has modulus at most $7/8$. The program never evaluates at $\tilde u=0$ ($\xi_3=1$). This point is not
+an interpolation point, and it lies on no boundary curve, since it is a focus of each ellipse $E_\upsilon$. Every ball on which
+$\tilde u^{-1}\flux_{\tilde u}$ is evaluated is checked to exclude $\tilde u=0$; the bound on the whole region, $\tilde u=0$
+included, then follows from the maximum principle.
+On the other cells the nodes are $\pole_1$, $\pole_2$, $z_0$ and their partners are $\pole_1^\#$, $\pole_2^\#$, $z_0^\#$,
+as defined before Lemma~\ref{lem:top}.
+\begin{itemize}[nosep]
+\item In $\xi_3$: $|\operatorname{Im}\xi_3|<\pi/2$. Then $\operatorname{Re}u>0$, so each node has imaginary part
+  $-\operatorname{Re}u$ minus a number $\ge0$, and each partner $\operatorname{Re}u$ plus a number $\ge0$.
+\item In $\gamma$ ($s$ and $u$ real, so $0<a<1$): $0<\operatorname{Re}\gamma<\pi$ on the large boxes; on the rows
+  $|\operatorname{Im}\log\gamma|<\pi/2$ and $|\gamma|<\pi$, which give the same. Then
+  $\operatorname{Im}\pole_2=-u-e^{\operatorname{Im}\gamma}\sin\operatorname{Re}\gamma<0$ and
+  $\operatorname{Im}\pole_2^\#=u+e^{-\operatorname{Im}\gamma}\sin\operatorname{Re}\gamma>0$, and the same holds with the
+  factor $a$ for the zero. On the corner boxes, whose region contains $\gamma=0$, it checks $\operatorname{Re}\gamma>-\pi/2$
+  and checks on every cell that its least depth exceeds an upper bound for
+  $e^{|\operatorname{Im}\gamma|}\max(0,-\sin\operatorname{Re}\gamma)$ on the region; then
+  $\operatorname{Im}\pole_2\le-u+e^{|\operatorname{Im}\gamma|}\max(0,-\sin\operatorname{Re}\gamma)<0$ and
+  $\operatorname{Im}\pole_2^\#\ge u-e^{|\operatorname{Im}\gamma|}\max(0,-\sin\operatorname{Re}\gamma)>0$, and the same
+  holds with the factor $a$ for the zero.
+\item In $s$ ($\gamma$ and $u$ real), on the large boxes: $|\operatorname{Im}s|<\gamma_-$ and $\gamma_++|\operatorname{Im}s|<\pi$.
+  Since $\gamma_-\le1<\pi/2$, $\operatorname{Re}e^s>0$, so $1+e^s\ne0$ and its argument lies between $0$ and
+  $\operatorname{Im}s$. Thus $|\arg a|<\gamma_-$ and $\gamma\pm\arg a\in(0,\pi)$.
+  Hence $\operatorname{Im}z_0=-u-|a|\sin(\gamma-\arg a)<0$ and $\operatorname{Im}z_0^\#=u+|a|\sin(\gamma+\arg a)>0$; the
+  poles do not depend on $s$.
+\end{itemize}
+On the corner and row boxes the program checks instead $|\operatorname{Im}s|<\pi/2$ on the region in $s$. Their
+$s$-intervals have half-width $25/27$ and $\upsilon_1\le3$ ($11/5$ or $5/2$ on the cells, $3$ on the top cell), so
+$|\operatorname{Im}s|\le\frac{25}{27}\cdot\frac{3-1/3}{2}=\frac{100}{81}<\frac\pi2$ on $E_{\upsilon_1}$, so again $1+e^s\ne0$.
+There, at small depth,
+the zero may leave the lower half-plane (or its partner the upper one), so Lemma~\ref{lem:analytic} does not apply; the
+integral is then taken along an admissible path (the moved path at the end of Section~\ref{sec:enclose}), and the
+continuation is given by Lemma~\ref{lem:analytic-window}, whose part (c) needs $|\operatorname{Im}s|<\pi/2$. On every complex ball at which it evaluates $\flux_\xi$ by an integral over $\R$, the program checks
+the hypothesis of Lemma~\ref{lem:analytic} itself, in ball arithmetic (every node strictly below $\R$, every partner
+strictly above). It bounds $|\flux_\xi|$ on each region by its
+maximum on the boundary curve (maximum principle, for each fixed real value of the other two variables). For $M_3$ it
+covers the ellipse curve in $\xi_3$ by small complex balls and covers the real ranges of $\xi_1$ and $\xi_2$ by real balls
+(intervals), split where needed; $M_2$ and $M_1$ are bounded in the same way.
+
+For every $(\xi_1,\xi_2)$ and $\xi_3$,
+\[
+  \int_{\xi_3}^1\flux_\xi\,d\xi_3'\le\int_{\xi_3}^1\hat \flux_\xi\,d\xi_3'+\mathrm{Err}\,(1-\xi_3),
+\]
+and the integral of $\hat \flux_\xi$ on the right is a polynomial whose coefficients are computed from those of $\hat \flux_\xi$. The
+full-cell integral ($\xi_3=-1$) of each earlier cell is kept as a polynomial in $(\xi_1,\xi_2)$; this is possible because
+the affine maps from $(\xi_1,\xi_2)$ to $(s,\gamma)$ (or $(s,\log\gamma)$) depend only on the box, not on the cell. On
+cell $k$ the left side of the first inequality in \eqref{eq:chain} is therefore at most a polynomial in
+$(\xi_1,\xi_2,\xi_3)$ plus the numbers $2\mathrm{Err}$ of this cell, of the cells above it and of the top. The maximum of a polynomial
+$\sum c_{l_1l_2l_3}T_{l_1}(\xi_1)T_{l_2}(\xi_2)T_{l_3}(\xi_3)$ on $[-1,1]^3$ is bounded by
+branch and bound in the angles $\theta_m$ with $\xi_m=\cos\theta_m$: on a product of angle intervals each $T_l(\cos\theta)=\cos(l\theta)$
+is enclosed, the pieces whose upper bound lies below the best lower bound found are discarded, and the largest upper
+bound of the pieces kept bounds the maximum.
+
+\subsection{Enclosing the flux}\label{sec:enclose}
+Every value of $\flux$ used by the program is the integral of the closed form of Lemma~\ref{lem:ratlog}, over $\R$ or, for
+the bound $M_1$ of the corner and row boxes, along an admissible path (the moved path, below), computed in ball
+arithmetic. Any finite subdivision satisfying the stated enclosure tests gives a valid bound.
+Write $S=a_1S_{\pole_1}+a_2S_{\pole_2}$, where $a_1=a$ and $a_2=b$ are the masses of
+\eqref{eq:normal} and $S_\pole=-1/(z-\pole)$ is the single pole of mass $1$ at $\pole$, and put
+$h_\pole=|v_{S_\pole}|^2-\kz|S_\pole|^2$. By Remark~\ref{rem:onepole}, $\int_\R h_\pole\,dx=0$ for every $\pole$ below
+$\R$, and
+\[
+  \pi\flux=\int_\R H_\times(x)\,dx,\qquad H_\times=|v_S|^2-\kz|S|^2-a_1^2h_{\pole_1}-a_2^2h_{\pole_2}.
+\]
+The program integrates $H_\times$; this removes exactly the large single-pole terms near the feet. As in
+Appendix~\ref{app:flux}, $H_\times$ is a function of $x$ that is analytic off the vertical rays that run down from the
+nodes and up from the partners, so at real parameters it is analytic in the strip
+$|\operatorname{Im}x|<u_{\min}$, where $u_{\min}$ is the least depth $-\operatorname{Im}c$ of the three nodes $c$. On a
+ball of complex parameters, $u_{\min}$ is a certified positive lower bound over the ball for $-\operatorname{Im}c$ (on a
+moved path, for $\operatorname{Re}\bigl((c^\#-c)/(2i)\bigr)$, where $c^\#$ is the partner of $c$); both equal the depth at
+real parameters. Let $x_{\max}=10^{18}\lceil1/u_{\min}\rceil$. The tail bound of Lemma~\ref{lem:tail} below uses only
+$x_{\max}\ge10^{18}$ and $x_{\max}>4|c|$ for every node and partner $c$; the program checks the latter.
+
+Let $\Upsilon(x)=\log(3|x|/2)+\pi+\Upsilon_{\log}$, where $\Upsilon_{\log}$ is the sum of the moduli of the constant
+logarithms of $v_S$ and of $\overline{v_S}$ written with partners (Appendix~\ref{app:flux}). At complex parameters each conjugate in $H_\times$
+stands for the partner, and the bounds below hold for the partners too.
+
+\begin{lemma}\label{lem:tail}
+Suppose that $x_{\max}\ge10^{18}$ and $x_{\max}>4|c|$ for every node and partner $c$. Then, on $\R$ and on the moved
+path below, for $|x|\ge x_{\max}$
+\[
+  |H_\times(x)|\le\bigl(c_\times\Upsilon(x)^2+8\kz|a_1a_2|\bigr)x^{-2},\qquad c_\times=8|a_1a_2|+32\bigl(|a_1|+|a_2|\bigr)^2 .
+\]
+\end{lemma}
+
+\begin{proof}
+For $|x|\ge x_{\max}$ and each node or partner $c$ we have $|x-c|\in[|x|/2,3|x|/2]$, and every numerator in the terms
+$\mathcal T_{\pole,c}$ of Lemma~\ref{lem:ratlog} (a logarithm minus a constant logarithm) is at most $\Upsilon(x)$ in
+modulus. On a moved path a node may lie above $\R$ or a partner below it; then, for $|x|\ge x_{\max}$, $|\arg(x-c)|$ may
+exceed $\pi$, by at most $\arcsin\frac14$, and the bound still holds: $\log|x-c|\ge\log(x_{\max}/2)>40$ gives, with
+$\operatorname{Log}$ the branch of Lemma~\ref{lem:analytic-window},
+$|\operatorname{Log}(x-c)|\le\log|x-c|+(\pi+\arcsin\frac14)^2/80<\log|x-c|+\pi$. Hence
+$|\mathcal T_{\pole,c}(x)|\le4\Upsilon(x)/|x|$. Write $v_S=a_1v_{S_{\pole_1}}+a_2v_{S_{\pole_2}}+v_\times$, where
+$v_\times$ collects the four terms of Lemma~\ref{lem:ratlog} with $c_k\ne\pole_j$; their coefficients have moduli
+$|a_j|/2$, which add up to $|a_1|+|a_2|$. So $|v_{S_{\pole_j}}|\le2\Upsilon/|x|$, $|v_\times|\le4(|a_1|+|a_2|)\Upsilon/|x|$
+and $|S_{\pole_j}|\le2/|x|$. In the following expansion of $H_\times$, the real parts and squared moduli at complex
+parameters mean the continued products written with partners, using the convention before Lemma~\ref{lem:top}.
+The bound follows from
+$H_\times=2\operatorname{Re}(a_1a_2v_{S_{\pole_1}}\overline{v_{S_{\pole_2}}})
++2\operatorname{Re}\bigl((a_1v_{S_{\pole_1}}+a_2v_{S_{\pole_2}})\overline{v_\times}\bigr)+|v_\times|^2
+-2\kz\operatorname{Re}(a_1a_2S_{\pole_1}\overline{S_{\pole_2}})$. The moduli matter for complex parameters; for real
+ones $a_1+a_2=1$ and $c_\times=8a_1a_2+32$.
+\end{proof}
+
+\emph{Values at real parameters.} The program cuts $[-x_{\max},x_{\max}]$ into finitely many pieces, refined
+geometrically towards each foot. On each real-line piece the integral is enclosed by the integrator of
+Arb~\cite{Arb,ArbInt}, which combines direct interval enclosures with Gauss--Legendre quadrature and bisection.
+For a real subinterval $\mathcal J$ of length $|\mathcal J|$, let $Q_n(\mathcal J)$ be the $n$-point Gauss--Legendre
+approximation to $\int_{\mathcal J}H_\times\,dx$. If $H_\times$ is analytic on the ellipse with foci at the ends of
+$\mathcal J$ whose semi-axes sum to $\upsilon|\mathcal J|/2$, with $\upsilon>1$ (the region $E_\upsilon$ of
+Lemma~\ref{lem:cheb}, moved to $\mathcal J$), and $|H_\times|\le M$ there, then
+\[
+ \Bigl|\int_{\mathcal J}H_\times(x)\,dx-Q_n(\mathcal J)\Bigr|\le\frac{32\,|\mathcal J|\,M}{15(\upsilon-1)\upsilon^{2n-1}} .
+\]
+Here $n\ge1$ is the order of the rule.
+$H_\times$ is evaluated in ball arithmetic on complex balls; a ball
+that meets one of the rays gives no finite bound, and the subinterval is then bisected. The result is a ball that
+contains the integral. Since
+$\int_{x_{\max}}^\infty\Upsilon(x)^2x^{-2}dx=\bigl(\Upsilon(x_{\max})^2+2\Upsilon(x_{\max})+2\bigr)/x_{\max}$,
+Lemma~\ref{lem:tail} bounds the two tails together by
+$2\bigl(c_\times(\Upsilon(x_{\max})^2+2\Upsilon(x_{\max})+2)+8\kz|a_1a_2|\bigr)/x_{\max}$, and this number is added to the
+radius.
+
+\emph{Bounds on parameter balls.} The numbers $M_1,M_2,M_3$ of Lemma~\ref{lem:tensor} and the bounds on the low pieces
+need an upper bound for $|\flux|$ on a ball of parameters: complex for $M_1,M_2,M_3$, real for a low piece, where the
+ball in $u$ is the whole piece. No quadrature rule is used there. The program cuts $[-x_{\max},x_{\max}]$ into finitely
+many pieces, refined geometrically towards each foot (the two pieces next to a foot have length $u_{\min}/4$), encloses $H_\times$ on each (piece)$\times$(parameter ball) in ball arithmetic, and uses
+\[
+  |\flux|\le\frac1\pi\Bigl(\sum_{\text{pieces}}(\text{length})\cdot\sup|H_\times|+\text{tail}\Bigr),
+\]
+with the tail bound of Lemma~\ref{lem:tail} taken over the ball. At the top, where the two poles of the dilated
+configuration (whose flux is $\flux_{\tilde u}$) are close, a second bound is also computed, and the smaller one is
+used; it rests on the next lemma. Move the two poles and the zero linearly from their mass centre
+$\pole_c=a_1\pole_1+a_2\pole_2$ ($t=0$) to their positions ($t=1$), and the partners likewise, and let $H_\times(x;t)$ be
+the integrand $H_\times$ of the moved configuration.
+
+\begin{lemma}\label{lem:taylor}
+Suppose that for every $t\in[0,1]$ the moved nodes lie below $\R$ and their partners above it. Then $H_\times(x;t)$ is
+analytic in $t$ on a neighbourhood of $[0,1]$; its Taylor coefficients $H^{[k]}$ at $t=0$ satisfy $H^{[0]}=2a_1a_2h_{\pole_c}$ and
+$\int_\R H^{[0]}\,dx=\int_\R H^{[1]}\,dx=0$, at real and at complex parameters; and $\pi\flux=\int_\R(H_\times-H^{[0]}-H^{[1]})\,dx$,
+where $H_\times=H_\times(\cdot\,;1)$.
+\end{lemma}
+
+\begin{proof}
+The factors of $H_\times(x;t)$ are analytic in the nodes and partners as long as the nodes lie below $\R$ and the
+partners above it (Appendix~\ref{app:analytic}); by the hypothesis this holds for $t$ on a neighbourhood of $[0,1]$. At
+$t=0$ there is one pole of mass $a_1+a_2=1$ at $\pole_c$, so $H^{[0]}=(1-a_1^2-a_2^2)h_{\pole_c}=2a_1a_2h_{\pole_c}$. Since
+$\sum_ja_j(\pole_j-\pole_c)=0$, $S=S_{\pole_c}+O(t^2)$; so the sources \eqref{eq:source} of $S$ and of $S_{\pole_c}$
+differ by at most a constant (depending on the depth of $\pole_c$) times $t^2|z-\pole_c|^{-2}$ on $\U$, and by the
+domination bound in the proof of Lemma~\ref{lem:flux} (Appendix~\ref{app:flux}) $v_S$ and $v_{S_{\pole_c}}$ differ by
+$O(t^2)$ on $\R$ (for complex parameters, by continuation of the formula of Lemma~\ref{lem:ratlog}). For real parameters
+the coefficient of $t$ in $|v_S(x)|^2-\kz|S(x)|^2$ therefore vanishes for every $x$. It is analytic in the parameters, so
+it vanishes for complex parameters as well. So $H^{[1]}$ comes only from the two subtracted single-pole terms
+$a_j^2h_{\pole_j}$ and is a derivative of $h_\pole$ in the position of the pole. Since $\int_\R h_\pole\,dx=0$ for every
+$\pole$ (Remark~\ref{rem:onepole}), $\int_\R H^{[0]}\,dx=\int_\R H^{[1]}\,dx=0$. For complex parameters, treat the partner
+$\pole^\#$ of $\pole$ in $h_\pole$ as a second variable. The map $(\pole,\pole^\#)\mapsto\int_\R h_\pole\,dx$ is
+holomorphic for $\pole$ below $\R$ and $\pole^\#$ above it (Fubini and Morera, as in Appendix~\ref{app:analytic}), and it
+vanishes where $\pole^\#=\bar\pole$ (Remark~\ref{rem:onepole}). A holomorphic function of $(\pole,\pole^\#)$ on a
+connected domain that vanishes on the totally real set $\{\pole^\#=\bar\pole\}$ vanishes identically; so
+$\int_\R h_\pole\,dx$ and its derivatives vanish at all complex parameters (Cauchy's estimate and the bound of that proof
+allow differentiation under the integral). Hence $\int_\R H^{[0]}\,dx=\int_\R H^{[1]}\,dx=0$ also for complex parameters. Finally
+$\pi\flux=\int_\R H_\times(x;1)\,dx$.
+\end{proof}
+
+The program checks, in ball arithmetic, the hypothesis of Lemma~\ref{lem:taylor}: for every $t\in[0,1]$ the moved nodes
+stay below $\R$ and their partners above; if this check fails, the program keeps the bound displayed above. By Taylor's
+formula of order $3$ in $t$, on each piece
+$|H_\times-H^{[0]}-H^{[1]}|\le\sup|H^{[2]}|+\frac16\sup_{0\le t\le1}|\partial_t^3H_\times|$, and also
+$|H_\times-H^{[0]}-H^{[1]}|\le\sup|H_\times|+\sup|H^{[0]}|+\sup|H^{[1]}|$; the program takes the smaller of the two on each piece,
+with the Taylor coefficients and the remainder enclosed in ball arithmetic. The tails are bounded as follows.
+For $H_\times$ Lemma~\ref{lem:tail} applies. For $H^{[0]}=2a_1a_2h_{\pole_c}$ the same argument for one pole of mass $1$
+(the program checks $x_{\max}>4|\pole_c|$ and $x_{\max}>4|\pole_c^\#|$) gives $|h_{\pole_c}(x)|\le4\bigl(\Upsilon_0(x)^2+\kz\bigr)x^{-2}$, where $\Upsilon_0$ is formed like
+$\Upsilon$ from the constant logarithms of that pole, so the two tails of $H^{[0]}$ are at most
+$2|2a_1a_2|\bigl(4(\Upsilon_0(x_{\max})^2+2\Upsilon_0(x_{\max})+2)+4\kz\bigr)/x_{\max}$. For $H^{[1]}$, the coefficient of
+$t$ in $H_\times(x;t)$, we use that $H_\times(x;t)$ is analytic in $t$ on the square $|\operatorname{Re}t|,|\operatorname{Im}t|\le\frac12$:
+the program checks that on this square of configurations the nodes stay below $\R$ and the partners above. Then Cauchy's
+estimate on $|t|=\frac12$ gives $|H^{[1]}(x)|\le2\sup_{|t|=1/2}|H_\times(x;t)|$, and the tail bound for $H_\times$, taken over the
+same square, bounds the tails of $H^{[1]}$ after multiplication by $2$.
+
+\emph{The moved path.} The path of integration is $\R$, with one exception: the bound $M_1$ of a corner or row box,
+where $s$ is complex. If the program cannot certify on such a ball that the zero lies below $\R$ and its partner above,
+the program uses a fixed admissible contour valid throughout that parameter ball. Each piece is checked to avoid every cut
+of Lemma~\ref{lem:analytic-window} throughout the ball. Its compact pieces are bounded by their arc lengths times the
+corresponding suprema of $|H_\times|$; Lemma~\ref{lem:tail} bounds the real tails. Lemma~\ref{lem:analytic-window} identifies this contour
+integral with the continued flux and gives the same integral along any other admissible path.
+
+On the low pieces of the corner and row boxes the parameters are real and the path is $\R$, but near the zero the
+pieces may follow its foot $a\cos\gamma$, which moves over the sub-box. For numbers
+$x_{\rm l}<x_{\rm m}<x_{\rm r}$ chosen by the program for each sub-box, with $x_{\rm m}$ near the foot of the zero, and
+each parameter of the sub-box put $x_{\rm l}'=x_{\rm l}+a\cos\gamma-x_{\rm m}$ and
+$x_{\rm r}'=x_{\rm r}+a\cos\gamma-x_{\rm m}$; then
+\[
+  \int_\R H_\times\,dx=\Bigl(\int_{-\infty}^{x_{\rm l}}+\int_{x_{\rm l}}^{x_{\rm l}'}+\int_{x_{\rm r}'}^{x_{\rm r}}
+  +\int_{x_{\rm r}}^{\infty}\Bigr)H_\times\,dx+\int_{x_{\rm l}-x_{\rm m}}^{x_{\rm r}-x_{\rm m}}H_\times(a\cos\gamma+\tilde x)\,d\tilde x,
+\]
+the last integral being the one over $[x_{\rm l}',x_{\rm r}']$ after the change of variable $x=a\cos\gamma+\tilde x$. Its
+range of $\tilde x$ does not depend on the parameters, and it is cut towards $\tilde x=0$, where the foot of the zero
+sits for every parameter of the sub-box. The program uses this split only where it certifies
+$x_{\rm l}-|a\cos\gamma-x_{\rm m}|>0$ and $x_{\rm r}+|a\cos\gamma-x_{\rm m}|<\cos\gamma$ on the whole sub-box, so that the
+feet $0$ and $\cos\gamma$ of the poles lie in the two outer integrals; elsewhere it cuts $\R$ as above.
+
+\subsection{Arithmetic}\label{sec:arith}
+All values are enclosed in balls by the Arb library~\cite{Arb}, at a precision of $96$ bits. Ball arithmetic encloses a real
+number in an interval stored as a midpoint and a radius, and a complex number in a rectangle formed by two such intervals,
+one for its real part and one for its imaginary part~\cite{ArbInt}. The program uses
+python-flint~0.9.0~\cite{pyflint}, the Python interface to Arb. The values of $\flux_\xi$ at the interpolation points are computed on tight balls that
+contain these (irrational) points, and their radii are carried into the coefficients of $\hat \flux_\xi$. Every comparison uses
+certified end points of finite balls. Before each division by, or logarithm of, $x-c$ with $c$ a node or a partner, the
+program checks that the ball of $x-c$ does not meet the cut of the logarithm. If a test fails on a ball of a corner or row
+box, the ball is split. On the large-angle boxes a failed test leaves the box without a certificate; none fails. Where the Taylor step of Section~\ref{sec:enclose} would divide by a power series in $t$, such as the denominator $x-c(t)$ of a factor $1/(x-c(t))$, whose
+constant term $x-c(0)$ is not certified to be nonzero, the program keeps the first bound of that section,
+$\frac1\pi\bigl(\sum(\text{length})\cdot\sup|H_\times|+\text{tail}\bigr)$.
+
+\subsection{Proof of Proposition~\ref{prop:certificate}}\label{sec:certproof}
+For each of the $168$ boxes $B$ of Table~\ref{tab:cover} the program computes the numbers $u_B$, $\bB$ and $\beta_B$ and
+the break points of Section~\ref{sec:chain}, and it verifies \eqref{eq:chain}, with the bounds of
+Sections~\ref{sec:cells} and~\ref{sec:enclose} for the integrals $I_k$, and $\bB-\beta_B>0$; all the checks of
+Sections~\ref{sec:cells}--\ref{sec:arith} pass. The smallest value of $\bB-\beta_B$ is $0.0285$ after rounding down, and
+it occurs in the central corner box ($|s|\le25/27$, $0\le\gamma\le2^{-20}$). By Lemma~\ref{lem:chain}, (a) and (b) hold on
+$B$, and $u_B\le e^{-17.5}<1/4$. \qed
+
+

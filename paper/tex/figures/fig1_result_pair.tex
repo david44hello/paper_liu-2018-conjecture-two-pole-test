@@ -1,0 +1,68 @@
+\begin{tikzpicture}[
+    every node/.style={font=\scriptsize},
+    level/.style={densely dashed, thick, black},
+    unk/.style={fill=gray!16},
+    unkhatch/.style={pattern=north east lines, pattern color=gray!45},
+    proved/.style={fill=green!22},
+  ]
+  \def\kz{2.1432}     %
+  \def\ytop{3.15}     %
+  \def\xmax{5.00}     %
+  \def\xeps{2.05}     %
+  \def\pShift{6.75}   %
+
+  \node[above, font=\small\bfseries] at (\xmax/2,\ytop+0.36) {Known before this paper};
+  \node[above, font=\small\bfseries] at (\pShift+\xmax/2,\ytop+0.36) {This paper};
+
+  \begin{scope}[xshift=0cm]
+    \fill[unk] (0,0.02) rectangle (\xmax,\ytop);
+    \fill[unkhatch] (0,0.02) rectangle (\xmax,\ytop);
+    \draw[level] (0,\kz) -- (\xmax,\kz);
+    \fill (0,\kz) circle (1.5pt);
+    \node[fill=white, draw=gray!50, rounded corners=1pt, inner sep=1.8pt, align=center]
+      at (\xmax/2,\kz+0.50)
+      {Liu (2018): one-pole test functions\\ give the level $\pi^2/12$};
+    \node[fill=white, draw=gray!50, rounded corners=1pt, inner sep=2.2pt, align=center]
+      at (\xmax/2,1.02)
+      {\textbf{Two poles: not known}\\ (can $\Kq(S^{1+\varepsilon})$ exceed $\pi^2/12$?)};
+    \draw[->] (0,0) -- (\xmax+0.25,0) node[right] {$\varepsilon$};
+    \draw[->] (0,0) -- (0,\ytop+0.22) node[left, yshift=-2pt] {$\Kq$};
+    \draw (0,\kz) -- ++(-0.08,0) node[left] {$\pi^2/12$};
+  \end{scope}
+
+  \begin{scope}[xshift=\pShift cm]
+    \fill[proved] (0,0.02) rectangle (\xeps,\kz-0.015);
+    \fill[unk] (\xeps,0.02) rectangle (\xmax,\ytop);
+    \fill[unkhatch] (\xeps,0.02) rectangle (\xmax,\ytop);
+    \fill[gray!7] (0,\kz+0.015) rectangle (\xeps,\ytop);
+    \draw[densely dotted, thick, black!75] (\xeps,0) -- (\xeps,\ytop);
+    \draw[level] (0,\kz) -- (\xmax,\kz);
+    \draw[green!40!black, very thick] (0,\kz) -- (\xmax,\kz-0.34596*\xmax);
+    \fill (0,\kz) circle (1.5pt);
+    \node[fill=white, inner sep=1.6pt, align=center]
+      at (\xmax/2,\kz+0.50)
+      {above $\pi^2/12$: excluded under Liu's\\ conjecture (Prop.~\ref{prop:liu-K}, Lem.~\ref{lem:liu-K-family})};
+    \node[fill=green!10, draw=green!45!black, rounded corners=1pt, inner sep=2pt, align=center]
+      at (\xeps/2,0.72)
+      {\textbf{Proved:}\\ $\Kq<\pi^2/12$\\ (Thm.~\ref{thm:main})};
+    \node[fill=white, draw=gray!50, rounded corners=1pt, inner sep=2pt, align=center]
+      at ({(\xeps+\xmax)/2},1.72)
+      {outside\\ this theorem};
+    \draw (\xeps,0) -- ++(0,-0.08) node[below] {$\varepsilon_0(S)$};
+    \draw[->] (0,0) -- (\xmax+0.25,0) node[right] {$\varepsilon$};
+    \draw[->] (0,0) -- (0,\ytop+0.22) node[left, yshift=-2pt] {$\Kq$};
+    \draw (0,\kz) -- ++(-0.08,0) node[left] {$\pi^2/12$};
+  \end{scope}
+
+  \begin{scope}[yshift=-0.72cm]
+    \fill[proved, draw=green!45!black, line width=0.4pt] (0.0,-0.09) rectangle ++(0.45,0.18);
+    \node[right] at (0.52,0) {Proved: two poles, $\Kq(S^{1+\varepsilon})<\pi^2/12$ on $(0,\varepsilon_0(S))$ (Theorem~\ref{thm:main})};
+
+    \fill[unk] (0.0,-0.41) rectangle ++(0.45,0.18);
+    \fill[unkhatch, draw=gray!60, line width=0.4pt] (0.0,-0.41) rectangle ++(0.45,0.18);
+    \node[right] at (0.52,-0.32) {Not known before this paper (left) / outside Theorem~\ref{thm:main} (right)};
+
+    \draw[green!40!black, very thick] (0.0,-0.64) -- ++(0.45,0);
+    \node[right] at (0.52,-0.64) {One pole, to first order: slope $\pi^2/6-\tfrac32\zeta(3)\approx-0.158$ (Corollary~\ref{cor:one-pole})};
+  \end{scope}
+\end{tikzpicture}

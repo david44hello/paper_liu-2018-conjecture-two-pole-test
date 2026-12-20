@@ -1,0 +1,215 @@
+
+\section{The bound near $u=0$}\label{app:prefix}
+
+Throughout, $(s,\gamma)$ is fixed, $a=1/(1+e^s)$ is the mass of the shallower pole, $b=1-a$ and $\mu=\min(a,b)\le\frac12$.
+Put $S_0(Z)=-a/Z-b/(Z-e^{-i\gamma})$, so that $S_{s,\gamma,u}(z)=S_0(z+iu)$ by \eqref{eq:normal}. We write $Z=X+iY$, use $dx/\pi$ on lines and $dA=dX\,dY/\pi$ on areas, and $\norm{\cdot}_r$ for the
+norm of $L^r(\R,dx/\pi)$, and $\langle f,h\rangle_\R=\int_\R f\,\bar h\,dx/\pi$. The Poisson kernel $\mathcal P_y(x)=y/(x^2+y^2)$ has $\norm{\mathcal P_y}_1=1$, and
+$\norm{\partial_y\mathcal P_y}_1=\norm{\partial_x\mathcal P_y}_1=2/(\pi y)\le1/y$.
+
+\subsection{The boundary function and the flux}
+Put $\hat\rho=(S_0/\overline{S_0})\,\overline{S_0'}=-2i\rho_{S_0}$ (see \eqref{eq:source}). For one pole $-a/(Z-\pole)$ this
+is $a/|Z-\pole|^2>0$. For our $S_0$ write $\hat\rho=\hat\rho_1+\hat\rho_2+\hat\rho_\times$, with $\hat\rho_1=a/|Z|^2$ and
+$\hat\rho_2=b/|Z-e^{-i\gamma}|^2$.
+For a function $h$ on $\{Y>u\}$ let $T_u h(x)=\int_u^\infty(\mathcal P_{Y-u}*h_Y)(x)\,dY$, where
+$h_Y(X)=h(X+iY)$.
+
+\begin{lemma}\label{lem:trace}
+For $u>0$ let $\mathcal V_j=T_u\hat\rho_j$, $c_u=T_u\operatorname{Re}\hat\rho_\times$ and $q_u=T_u\operatorname{Im}\hat\rho_\times$. Then
+$|v_S|=|\mathcal V_1+\mathcal V_2+c_u+iq_u|$ on $\R$ for $S=S_{s,\gamma,u}$, and
+\begin{equation}\label{eq:fluxdec}
+  \flux(s,\gamma,u)=\int_\R\bigl(2\mathcal V_1\mathcal V_2+2(\mathcal V_1+\mathcal V_2)c_u+c_u^2+q_u^2\bigr)\frac{dx}\pi
+  -2\kz\operatorname{Re}\langle aS_{\pole_1},bS_{\pole_2}\rangle_\R,
+\end{equation}
+where $S_\pole=-1/(z-\pole)$ (Section~\ref{sec:enclose}) and
+$2\operatorname{Re}\langle aS_{\pole_1},bS_{\pole_2}\rangle_\R=4ab\,(\sin\gamma+2u)/\bigl(\cos^2\gamma+(\sin\gamma+2u)^2\bigr)$.
+For the single pole $a_jS_{\pole_j}$ alone the cross terms vanish, so $\mathcal V_j=|v_{a_jS_{\pole_j}}|$ on $\R$; with its foot $x_1=0$, $x_2=\cos\gamma$ and its depth
+$y_1=u$, $y_2=\sin\gamma+u$,
+\begin{equation}\label{eq:iso}
+  \mathcal V_j(x)=a_j\int_{y_j}^\infty\frac{t\,dt}{(t+y_j)\bigl((x-x_j)^2+t^2\bigr)},\qquad
+  0\le\mathcal V_j(x)\le\min\Bigl(\frac{a_j}{y_j},\frac{\pi a_j}{2|x-x_j|}\Bigr),
+\end{equation}
+where $a_1=a$, $a_2=b$.
+\end{lemma}
+
+\begin{proof}
+In the coordinate $Z=z+iu$ the half-plane $\U$ is $\{Y>u\}$. Apply the boundary-derivative formula of
+Appendix~\ref{app:flux} on $\{Y>u\}$ with fixed source $2\rho_{S_0}$. It shows that on $\R$ the function $v_S$
+equals $i$ times the integral of $\mathcal P_{Y-u}(x-X)\,2\rho_{S_0}$ over $\{Y>u\}$; since $2\rho_{S_0}=i\hat\rho$, this gives
+$|v_S|=|T_u\hat\rho|$, and $T_u$ is linear. The formula and the bound \eqref{eq:iso} for one pole are those of
+Appendix~\ref{app:flux} (with $t=2y+y_j$). By Remark~\ref{rem:onepole},
+$\int_\R\bigl(\mathcal V_j^2-\kz a_j^2|x-\pole_j|^{-2}\bigr)dx/\pi=0$. Now $|v_S|^2-\mathcal V_1^2-\mathcal V_2^2$ is the integrand of
+\eqref{eq:fluxdec}, and $|S|^2=|aS_{\pole_1}|^2+|bS_{\pole_2}|^2+2\operatorname{Re}\bigl(aS_{\pole_1}\overline{bS_{\pole_2}}\bigr)$, where $2\operatorname{Re}\langle aS_{\pole_1},bS_{\pole_2}\rangle_\R$
+has the value in \eqref{eq:fluxdec} by residues ($\overline{\pole_2}-\pole_1=\cos\gamma+i(\sin\gamma+2u)$). Subtract the two zero single-pole fluxes from Lemma~\ref{lem:flux}.
+\end{proof}
+
+\subsection{The cross source}
+\begin{lemma}\label{lem:MR}
+Let $r_1=|Z|$, $r_2=|Z-e^{-i\gamma}|$, $r_*=|Z-ae^{-i\gamma}|$ and $Y_\gamma=X\sin\gamma+Y\cos\gamma$. Then
+\[
+  \hat\rho_\times=\frac{2iab\,e^{i\gamma}Y_\gamma}{r_1^2r_2^2(\bar Z-ae^{i\gamma})},\qquad
+  \operatorname{Re}\hat\rho_\times=-\frac{2ab\,Y_\gamma^2}{r_1^2r_2^2r_*^2}\le0,\qquad
+  |\hat\rho_\times|=\frac{2ab\,|Y_\gamma|}{r_1^2r_2^2r_*},
+\]
+and $|Y_\gamma|\le\min(r_1,r_2,r_*)$.
+\end{lemma}
+
+\begin{proof}
+$S_0=-(Z-ae^{-i\gamma})/(Z(Z-e^{-i\gamma}))$, and partial fractions give
+$\hat\rho_\times=\dfrac{ab\,e^{i\gamma}}{\bar Z-ae^{i\gamma}}\Bigl(\dfrac1{Z(\bar Z-e^{i\gamma})}-\dfrac1{(Z-e^{-i\gamma})\bar Z}\Bigr)$;
+the bracket is $(Ze^{i\gamma}-e^{-i\gamma}\bar Z)/(r_1^2r_2^2)$ and $Ze^{i\gamma}-e^{-i\gamma}\bar Z=2iY_\gamma$. Multiplying
+numerator and denominator by $Z-ae^{-i\gamma}$ gives $\operatorname{Re}\hat\rho_\times$, since
+$\operatorname{Im}\bigl(e^{i\gamma}(Z-ae^{-i\gamma})\bigr)=Y_\gamma$. Finally $Y_\gamma=\operatorname{Im}(Ze^{i\gamma})
+=\operatorname{Im}\bigl((Z-e^{-i\gamma})e^{i\gamma}\bigr)=\operatorname{Im}\bigl((Z-ae^{-i\gamma})e^{i\gamma}\bigr)$ and $|e^{i\gamma}|=1$.
+\end{proof}
+
+On $\{Y>0\}$ we have $r_2\ge|Z-\cos\gamma|$ and $r_2\ge\sin\gamma$, $r_*\ge a\sin\gamma$. Two sets of pointwise bounds
+follow from Lemma~\ref{lem:MR}, each by cancelling one factor with $|Y_\gamma|\le r_j$.
+
+\emph{(i) Bounds for $\cos\gamma\ge\frac12$, uniform in $\sin\gamma$.} Let $r_0=\mu\cos\gamma/8\in[\mu/16,1/16]$. On
+$\{|Z|<r_0\}$ we have $r_2\ge\cos\gamma/2$ and $r_*\ge a-r_0\ge a\cos\gamma/2$; on $\{|Z-\cos\gamma|<r_0\}$,
+$r_1\ge\cos\gamma/2$ and $r_*\ge b\cos\gamma/2$; off both discs, $r_1,r_2\ge r_0$ and $\max(r_1,r_2)\ge\frac12$; for
+$|Z|\ge4$, $r_2,r_*\ge|Z|/2$. With $x_1=0$, $x_2=\cos\gamma$, $\cos\gamma\ge\frac12$ and $\mu\le a,b\le1$ this gives:
+\begin{itemize}[nosep]
+\item on $\{|Z|<r_0\}$: cancel $Y_\gamma^2\le r_1^2$, so $|\operatorname{Re}\hat\rho_\times|\le2ab/(r_2^2r_*^2)\le
+  32b/(a\cos^4\gamma)\le512/\mu$; cancel $|Y_\gamma|\le r_1$, so $|\hat\rho_\times|\le2ab/(r_1r_2^2r_*)\le16b/(r_1\cos^3\gamma)
+  \le128/|Z|$;
+\item on $\{|Z-\cos\gamma|<r_0\}$: the same with $r_2$ cancelled, $|\operatorname{Re}\hat\rho_\times|\le2ab/(r_1^2r_*^2)\le
+  32a/(b\cos^4\gamma)\le512/\mu$ and $|\hat\rho_\times|\le2ab/(r_1^2r_2r_*)\le16a/(r_2\cos^3\gamma)\le128/|Z-\cos\gamma|$
+  (as $r_2\ge|Z-\cos\gamma|$);
+\item off both discs and $|Z|<4$ (the \emph{bulk set}): cancel $|Y_\gamma|\le r_*$; as $r_1r_2\ge r_0/2$ and $ab\le\mu$,
+  $|\hat\rho_\times|\le2ab/(r_1^2r_2^2)\le8ab/r_0^2=512ab/(\mu^2\cos^2\gamma)\le2048/\mu$;
+\item for $|Z|\ge4$: cancel $|Y_\gamma|\le r_*$, so $|\hat\rho_\times|\le2ab/(r_1^2r_2^2)\le8ab/|Z|^4\le32/|Z|^4$.
+\end{itemize}
+In each case $|\operatorname{Re}\hat\rho_\times|\le|\hat\rho_\times|$ as well.
+
+\emph{(ii) Bounds for fixed $\sin\gamma>0$.} Let $C_2=8/(a\sin^4\gamma)\ge8$. On $\{Y>0\}$ we use $r_2\ge\sin\gamma$ and
+$r_*\ge a\sin\gamma$. Cancelling $Y_\gamma^2\le r_1^2$ gives $|\operatorname{Re}\hat\rho_\times|\le2ab/(r_2^2r_*^2)\le
+2b/(a\sin^4\gamma)$; cancelling $|Y_\gamma|\le r_1$ gives $|\hat\rho_\times|\le2ab/(r_1r_2^2r_*)\le2b/(r_1\sin^3\gamma)$; and
+for $|Z|\ge2$, where $r_2,r_*\ge|Z|-1\ge|Z|/2$, cancelling $|Y_\gamma|\le r_*$ gives $|\hat\rho_\times|\le8ab/|Z|^4\le4/|Z|^4$.
+
+\begin{lemma}\label{lem:Rtraces}
+\textup{(a)} If $\cos\gamma\ge\frac12$ and $C_1=2^{15}/\mu$, then for $0<u\le\frac14$: $\norm{c_u}_1\le C_1$,
+$\norm{c_u}_\infty\le5C_1$ and $\norm{q_u}_2\le C_1$.
+\textup{(b)} If $\sin\gamma>0$, then for $0\le u\le\frac14$: $\norm{c_u}_1\le C_2$, $\norm{c_u}_\infty\le3C_2$ and
+$\norm{q_u}_2\le M_q:=16/\sin^3\gamma$, with $q_0\in L^2(\R)$ at $u=0$. Moreover $|c_0(x)-c_0(0)|\le4C_2|x|\bigl(1+\log(1/|x|)\bigr)$ for $0<|x|\le\frac14$,
+and $\norm{c_u-c_0}_\infty\le4C_2\,u\bigl(1+\log(1/u)\bigr)$ for $0<u\le\frac14$.
+\end{lemma}
+
+\begin{proof}
+By Tonelli and $\norm{\mathcal P_y}_1=1$, $\norm{c_u}_1\le\int_{Y>0}|\operatorname{Re}\hat\rho_\times|\,dA$ and
+$\norm{c_u}_\infty\le\int_0^\infty\sup_X|\operatorname{Re}\hat\rho_\times(X+iY)|\,dY$; by Minkowski and Young,
+$\norm{q_u}_2\le\int_0^\infty\norm{(\operatorname{Im}\hat\rho_\times)_Y}_2\,dY$.
+
+(a) The half-disc $\{|Z|<4,Y>0\}$ has $dA$-area $8$ and $\int_{|Z|>4}32|Z|^{-4}dA=1$, so
+$\int|\operatorname{Re}\hat\rho_\times|\,dA\le8\cdot2048/\mu+1\le C_1$, and
+$\int_0^\infty\sup_X|\operatorname{Re}\hat\rho_\times|\,dY\le4\cdot2048/\mu+\int_4^\infty32Y^{-4}dY\le5C_1$. On a horizontal line
+$\norm{1/|\cdot+iY-x_j|}_2=Y^{-1/2}$, the bulk set has length at most $8$, and $32|Z|^{-4}\le32/(1+X^2)$ with
+$\norm{(1+X^2)^{-1}}_2^2=\frac12$; so $\norm{(\operatorname{Im}\hat\rho_\times)_Y}_2\le256Y^{-1/2}+4096/\mu+32$ for $Y<4$,
+and $\norm{(\operatorname{Im}\hat\rho_\times)_Y}_2\le32Y^{-7/2}$ for $Y\ge4$ (as $\int(1+X^2)^{-4}dx/\pi=\frac5{16}$). Integrating,
+$\norm{q_u}_2\le1024+16384/\mu+128+\frac25<16961/\mu<C_1$, using $\mu\le\frac12$.
+
+(b) As in (a), now with the bounds (ii). The half-disc $\{|Z|<2,Y>0\}$ has $dA$-area $2$ and
+$\int_{|Z|>2}4|Z|^{-4}dA=\frac12$, so $\int|\operatorname{Re}\hat\rho_\times|\,dA\le2\cdot2b/(a\sin^4\gamma)+\frac12\le C_2$. The
+bound $2b/(a\sin^4\gamma)\le C_2$ for $Y<2$ and $4Y^{-4}$ for $Y\ge2$ give
+$\int_0^\infty\sup_X|\operatorname{Re}\hat\rho_\times|\,dY\le2C_2+\frac16\le3C_2$. On a horizontal line
+$\norm{1/|\cdot+iY|}_2=Y^{-1/2}$, so $\norm{(\operatorname{Im}\hat\rho_\times)_Y}_2\le C_3Y^{-1/2}+2$ for $Y<2$, with
+$C_3=2b/\sin^3\gamma$; here the $2$ bounds the part of the line where $|Z|\ge2$, since there $|Z|^4\ge2(1+X^2)$, so
+$4|Z|^{-4}\le2/(1+X^2)$, whose norm is $\sqrt2$. Also $\norm{(\operatorname{Im}\hat\rho_\times)_Y}_2\le4Y^{-7/2}$ for $Y\ge2$; integrating,
+$\norm{q_u}_2\le2\sqrt2\,C_3+4+1\le3C_3+5\le11/\sin^3\gamma\le M_q$.
+For $c_u-c_0$ split the $Y$-integral at $u$, $2u$ and $2$: the four parts are at most $C_2u$, $2C_2u$,
+$\int_{2u}^22C_2u\,Y^{-1}dY=2C_2u\log(1/u)$ (since $\norm{\mathcal P_{Y-u}-\mathcal P_Y}_1\le u/(Y-u)\le2u/Y$) and
+$\int_2^\infty(2u/Y)\,4Y^{-4}dY=u/8$; their sum is at most $4C_2u(1+\log(1/u))$. For $c_0(x)-c_0(0)$ split the
+$Y$-integral at $|x|$ and $2$: the three parts are at most $\int_0^{|x|}2C_2\,dY=2C_2|x|$ (each of the two terms is at
+most $C_2$), $\int_{|x|}^2C_2|x|\,Y^{-1}dY=C_2|x|\log(2/|x|)$ (since $\norm{\mathcal P_Y(\cdot-x)-\mathcal P_Y}_1\le|x|/Y$)
+and $\int_2^\infty(|x|/Y)\,4Y^{-4}dY=|x|/16$; as $C_2\ge8$, their sum is at most $C_2|x|(3+\log(1/|x|))\le
+4C_2|x|(1+\log(1/|x|))$.
+\end{proof}
+
+\subsection{Proof of Lemma~\ref{lem:prefix}}
+Every $\gamma\in[0,\pi/2]$ has $\cos\gamma\ge\frac12$ or $\sin\gamma\ge\frac12$.
+
+\emph{Case $\cos\gamma\ge\frac12$} (this includes $\gamma=0$). The poles $0$ and $e^{-i\gamma}$ of $S_0$ stay at distance
+$1$, so $\gamma\to0$ together with $u\to0$ does not merge them; it moves them towards the two boundary points $0$ and $1$, and
+the bounds below are uniform in that limit. Let $\mathcal I_j=\{|x-x_j|<r_0\}$ (disjoint, as
+$r_0<\cos\gamma/2$) and $\mathcal I_0=\R\setminus(\mathcal I_1\cup\mathcal I_2)$. By \eqref{eq:iso}: on $\mathcal I_j$ the other
+trace satisfies $\mathcal V_{\rm other}\le\pi a_{\rm other}/\cos\gamma<7$; on $\mathcal I_0$, $\mathcal V:=\mathcal V_1+\mathcal V_2<2/r_0$; and
+\begin{equation}\label{eq:UA}
+  \int_{\mathcal I_j}\mathcal V_j\,\frac{dx}\pi\le a_j\bigl(1+\log(1/u)\bigr),
+\end{equation}
+since, if $y_j\le r_0$, the part $|x-x_j|<y_j$ gives at most $2a_j/\pi$ and the rest at most $a_j\log(r_0/y_j)\le
+a_j\log(1/u)$, while if $y_j>r_0$ the whole integral is below $a_j$.
+
+\emph{Upper bound.} Drop the last term $-2\kz\operatorname{Re}\langle aS_{\pole_1},bS_{\pole_2}\rangle_\R\le0$ of \eqref{eq:fluxdec}. On $\mathcal I_1\cup\mathcal I_2$,
+$\int2\mathcal V_1\mathcal V_2\le14(1+\log(1/u))$; and since on $\mathcal I_j$ we have
+$2\mathcal V|c_u|\le2\mathcal V_j\norm{c_u}_\infty+14|c_u|$ (as $\mathcal V_{\rm other}<7$), \eqref{eq:UA} and
+Lemma~\ref{lem:Rtraces}(a) give $\int2\mathcal V|c_u|\le10C_1(1+\log(1/u))+14C_1\le30C_1(1+\log(1/u))$. On $\mathcal I_0$, $\int2\mathcal V_1\mathcal V_2\le\int_{\mathcal I_0}(\mathcal V_1^2+\mathcal V_2^2)
+\le\sum_j\pi a_j^2/(2r_0)<32/\mu$ and $\int2\mathcal V|c_u|\le(4/r_0)\norm{c_u}_1\le64C_1/\mu$. Finally
+$\norm{c_u}_2^2\le\norm{c_u}_\infty\norm{c_u}_1\le5C_1^2$ and $\norm{q_u}_2^2\le C_1^2$. With $C_1=2^{15}/\mu$ and $\mu\le\frac12$,
+$\flux\le(14+30C_1)\bigl(1+\log(1/u)\bigr)+32/\mu+64C_1/\mu+6C_1^2\le2^{34}\mu^{-2}\bigl(1+\log(1/u)\bigr)$.
+
+\emph{Lower bound.} Drop $q_u^2\ge0$. On $\mathcal I_j$ write
+$(\mathcal V+c_u)^2-\mathcal V_1^2-\mathcal V_2^2=2\mathcal V_j(\mathcal V_{\rm other}+c_u)+(\mathcal V_{\rm other}+c_u)^2-\mathcal V_{\rm other}^2$;
+since $|\mathcal V_{\rm other}+c_u|\le6C_1$, this is at least $-12C_1\mathcal V_j-\mathcal V_{\rm other}^2$, whose integral over
+$\mathcal I_1\cup\mathcal I_2$ is at least $-12C_1(1+\log(1/u))-16$. On $\mathcal I_0$ the same expression equals
+$2\mathcal V_1\mathcal V_2+2\mathcal V c_u+c_u^2\ge-2\mathcal V|c_u|$, with integral at least $-64C_1/\mu$. The last term of \eqref{eq:fluxdec} is
+$-2\kz\operatorname{Re}\langle aS_{\pole_1},bS_{\pole_2}\rangle_\R\ge-\kz\cdot2ab/\cos\gamma\ge-1$, as $\cos^2\gamma+(\sin\gamma+2u)^2\ge2(\sin\gamma+2u)\cos\gamma$. Hence $\flux\ge-(12C_1+64C_1/\mu+17)(1+\log(1/u))\ge-2^{22}\mu^{-2}(1+\log(1/u))$.
+
+\emph{Case $\sin\gamma\ge\frac12$.} By Lemma~\ref{lem:mixededge},
+$|\flux|\le|c_{\log}|\log(1/u)+4096/(a^2\sin^8\gamma)\le2^{10}\log(1/u)+2^{20}a^{-2}\le2^{21}\mu^{-2}(1+\log(1/u))$.
+
+In both cases $|\flux|\le2^{34}\mu^{-2}(1+\log(1/u))$, and $\int_0^{u_0}(1+\log(1/u))\,du=u_0(2+\log(1/u_0))$ gives
+$\beta(u_0)$. \qed
+
+\subsection{A bound with a logarithmic term (\texorpdfstring{$\sin\gamma>0$}{sin gamma > 0})}
+\begin{lemma}\label{lem:mixededge}
+Let $\sin\gamma>0$. There is a real number $c_{\log}=c_{\log}(s,\gamma)$ with $|c_{\log}|\le64/\sin^4\gamma$ such that for
+$0<u\le\frac14$
+\[
+  \bigl|\flux(s,\gamma,u)-c_{\log}\log(1/u)\bigr|\le\frac{4096}{a^2\sin^8\gamma}.
+\]
+\end{lemma}
+
+\begin{proof}
+Let $\Xi_u=\mathcal V_2+c_u$ and $\Xi_*=\Xi_0(0)$, where $\Xi_0$ is the same function at $u=0$ (the trace of pole $2$ at its
+depth $\sin\gamma$, plus $c_0$). Put $c_{\log}=2a\Xi_*$. By \eqref{eq:iso},
+$\mathcal V_2(x)=b\int_0^\infty\mathcal P_{2y+\sin\gamma+u}(x-\cos\gamma)\,(y+\sin\gamma+u)^{-1}dy$; since $|\mathcal P_y|\le1/y$ and
+$|\partial_y\mathcal P_y|,|\partial_x\mathcal P_y|\le1/y^2$, differentiating under the integral gives
+$|\partial_u\mathcal V_2|,|\partial_x\mathcal V_2|\le2b\int_0^\infty(y+\sin\gamma+u)^{-3}dy\le b/\sin^2\gamma\le C_2$. With
+Lemma~\ref{lem:Rtraces}(b) this gives
+\begin{gather*}
+  |\Xi_*|\le4C_2,\qquad\norm{\Xi_u}_\infty\le4C_2,\qquad\norm{\Xi_u-\Xi_0}_\infty\le5C_2\,u\bigl(1+\log(1/u)\bigr)\quad
+  (0<u\le\tfrac14),\\
+  |\Xi_0(x)-\Xi_*|\le5C_2|x|\bigl(1+\log(1/|x|)\bigr)\quad(0<|x|\le\tfrac14);
+\end{gather*}
+in particular $|c_{\log}|\le8aC_2=64/\sin^4\gamma$. The single-pole flux identity gives
+$\norm{\mathcal V_2}_2^2=\kz b^2/(\sin\gamma+u)\le1/\sin\gamma$.
+Lemma~\ref{lem:Rtraces}(b) gives $\norm{c_u}_2^2\le\norm{c_u}_\infty\norm{c_u}_1\le3C_2^2$; the triangle inequality then gives
+$\norm{\Xi_u}_2\le3C_2$.
+
+By \eqref{eq:fluxdec}, $\flux=J_u+\int(2\mathcal V_2c_u+c_u^2+q_u^2)\,dx/\pi-2\kz\operatorname{Re}\langle aS_{\pole_1},bS_{\pole_2}\rangle_\R$ with
+$J_u=2\int\mathcal V_1\Xi_u\,dx/\pi$. Since $\cos^2\gamma+(\sin\gamma+2u)^2=1+4u\sin\gamma+4u^2\ge1$, we have
+$2\operatorname{Re}\langle aS_{\pole_1},bS_{\pole_2}\rangle_\R\le4ab(1+2u)\le\frac32$, so $0\le2\kz\operatorname{Re}\langle aS_{\pole_1},bS_{\pole_2}\rangle_\R\le2$.
+
+Let $\mathcal A_u=\int_{|x|<1/4}\mathcal V_1\,dx/\pi$. The part $|x|<u$ gives at most $2a/\pi$; on $u<|x|<\frac14$,
+$0\le\pi a/(2|x|)-\mathcal V_1(x)\le(au/x^2)\bigl(\frac32+\log(|x|/u)\bigr)$, whose integral is at most $5a/\pi$; and
+$\int_{u<|x|<1/4}\pi a/(2|x|)\,dx/\pi=a(\log(1/u)-\log4)$. Hence $|\mathcal A_u-a\log(1/u)|\le4a$, and also
+$\mathcal A_u\le a(1+\log(1/u))$.
+
+\begin{sloppypar}
+The bound on $\pi a/(2|x|)-\mathcal V_1$ holds.
+Indeed $\pi/(2|x|)=\int_0^\infty dt/(x^2+t^2)$, so by \eqref{eq:iso} $\pi a/(2|x|)-\mathcal V_1(x)=a\int_0^u\frac{dt}{x^2+t^2}+au\int_u^\infty\frac{dt}{(t+u)(x^2+t^2)}\ge0$; the first integral is at most $u/x^2$, and the second is at most $x^{-2}\log(|x|/u)$ over $[u,|x|]$ and at most $\int_{|x|}^\infty t^{-3}\,dt=1/(2x^2)$ over $[|x|,\infty)$.
+\end{sloppypar}
+
+Now split $J_u-c_{\log}\log(1/u)$. Outside $|x|<\frac14$: $\norm{\mathcal V_1\mathbf 1_{|x|>1/4}}_2\le3a$, so this part is at most
+$18C_2$. Inside: $\bigl|2\int\mathcal V_1(\Xi_0-\Xi_*)\bigr|\le5aC_2\int_{|x|<1/4}(1+\log(1/|x|))\,dx\le12C_2$;
+$\bigl|2\int\mathcal V_1(\Xi_u-\Xi_0)\bigr|\le10aC_2u(1+\log(1/u))^2\le20C_2$, as $u(1+\log(1/u))^2<2$ for $0<u\le\frac14$; and
+$|2\Xi_*\mathcal A_u-c_{\log}\log(1/u)|=2|\Xi_*|\,|\mathcal A_u-a\log(1/u)|\le32C_2$. So
+$|J_u-c_{\log}\log(1/u)|\le100C_2$.
+
+Finally, since $2|\mathcal V_2c_u|\le\mathcal V_2^2+c_u^2$, $\int(|2\mathcal V_2c_u|+c_u^2+q_u^2)\,dx/\pi\le\norm{\mathcal V_2}_2^2+2\norm{c_u}_2^2+
+\norm{q_u}_2^2\le7C_2^2+M_q^2$. Since $C_2\ge8$,
+\[
+  |\flux-c_{\log}\log(1/u)|\le100C_2+7C_2^2+M_q^2+2\le20C_2^2+M_q^2\le\frac{1280+256}{a^2\sin^8\gamma}
+  <\frac{4096}{a^2\sin^8\gamma}.\qedhere
+\]
+\end{proof}

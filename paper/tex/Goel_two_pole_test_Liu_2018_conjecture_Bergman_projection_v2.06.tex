@@ -1,0 +1,1477 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,array,booktabs,microtype,enumitem,graphicx}
+\usepackage{cite}\renewcommand{\citemid}{,~}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,patterns}
+\usepackage{xurl}
+\urlstyle{same}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black]{hyperref}
+\hypersetup{pdftitle={A two-pole test of the Liu (2018) conjecture on the norm of the Bergman projection},pdfauthor={Dave Goel},
+  pdfkeywords={Bergman projection, Liu's conjecture, Pick function, computer-assisted proof, interval arithmetic}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\U}{\mathbb{U}}                       %
+\newcommand{\Bp}{P}                               %
+\newcommand{\dA}{\,dA}                            %
+\newcommand{\kz}{k_0}                             %
+\newcommand{\Kq}{K}                               %
+\newcommand{\mass}{m}                             %
+\newcommand{\pole}{w}                             %
+\newcommand{\Def}{\mathcal{D}}                    %
+\newcommand{\marg}{\Phi}                          %
+\newcommand{\bB}{\underline{\marg}_B}             %
+\newcommand{\slope}{\sigma}                       %
+\newcommand{\done}{k_1}                           %
+\newcommand{\crit}[1]{g_{#1}}                     %
+\newcommand{\flux}{\varphi}                       %
+\DeclareMathOperator{\Arg}{arg}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+
+\raggedbottom
+\linespread{0.985}
+\makeatletter\g@addto@macro\normalsize{\setlength\abovedisplayskip{6pt plus2pt minus3pt}\setlength\belowdisplayskip{6pt plus2pt minus3pt}}\makeatother
+\setlist{itemsep=1pt,topsep=3pt,parsep=0pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{12pt plus 2pt minus 3pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\widowpenalty=10000 \clubpenalty=10000
+\emergencystretch=1.5em
+
+\title{A two-pole test of the Liu (2018) conjecture\\ on the norm of the Bergman projection}
+\author{Dave Goel}
+\date{$\vphantom{1}$\href{https://doi.org/10.5281/zenodo.24573671}{First version: November 11, 2026.}\textsuperscript{\normalfont 1}\quad This version: December 20, 2026.}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\interfootnotelinepenalty=10000
+\skip\footins=7pt plus 6pt minus 3pt
+\enlargethispage{28pt}
+\footnotetext[1]{\raggedright Public chronology (all times UTC; \href{https://github.com/david44hello/paper_liu-2018-conjecture-two-pole-test/tree/main/timestamps}{timestamp proofs} on GitHub):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-11-27, 01:03 UTC} --- v2.04 / first public Zenodo release (first version dated November 11, 2026; Zenodo / DataCite DOI): Registered \href{https://doi.org/10.5281/zenodo.24573671}{doi:10.5281/zenodo.24573671} (latest at \href{https://doi.org/10.5281/zenodo.24573670}{doi:10.5281/zenodo.24573670}; code, 168-box certificate, and Lean~4 formalization on GitHub).
+\item \textbf{2026-12-20, 20:29 UTC} --- v2.06 (this version; Zenodo draft reserved; Lean wording standardized, mathematics, 168-box certificate, and cited \texttt{v2.05} proof unchanged): Zenodo \href{https://doi.org/10.5281/zenodo.25462457}{doi:10.5281/zenodo.25462457} and GitHub \url{https://github.com/david44hello/paper_liu-2018-conjecture-two-pole-test/tree/v2.06}
+\end{itemize}}
+\footnotetext[2]{\raggedright These results are verified in Lean 4 given the stated hypotheses described next, checked with lake comparator using nanoda 0.4.32, and registered on Palomar at \url{https://palomar-registry.org/entry?id=PALOMAR-2026-11-29-000021&version=1} for the two main theorems. Lean source: \url{https://github.com/david44hello/paper_liu-2018-conjecture-two-pole-test/tree/v2.05/lean} Details: 33 of 36 numbered mathematical results are proved outright in Lean~4 using only Lean's three standard axioms (zero custom axioms); Theorems~1.1 and~3.5 take Proposition~6.1's computer-checked 168-box interval-arithmetic bounds (archived in \texttt{liu-2018-conjecture-two-pole-test/}, verified by computer outside Lean; all 168 transcribed entries checked against the archived logs) as one explicit hypothesis; Lemma~6.5 separately takes the cited scalar interpolation bound H4 (Ibrahimoglu 2016, \emph{J. Inequal. Appl.} 2016:93, Sec.~3.2 eq.~(13)); the two-pole cutoff can depend on the pair and Liu's full norm conjecture remains open. On tag \texttt{v2.05}, the Palomar registration covers Theorems~1.1 and~3.5 given the 168-box hypothesis, while the standalone \texttt{lake comparator} check using nanoda 0.4.32 covers all 95 selected statements in the comparator roster.}
+\setcounter{footnote}{2}
+
+
+\begin{abstract}
+Liu conjectured that the norm of the Bergman projection $P$ on $L^p$ of the upper half-plane equals
+$\Gamma(2/p)\Gamma(2/p')$, where $1/p+1/p'=1$.
+Near $p=2$ the conjecture implies the inequality $\Kq(F)=\norm{(I-P)(F\log|F|)}^2/\norm{F}^2\le\pi^2/12$ for every zero-free
+$F$ in the Bergman space $A^2$ satisfying the integrability and pointwise domination hypotheses of Proposition~\ref{prop:liu-K}. Let $S(z)=-\sum_ja_j/(z-\pole_j)$ be a finite sum of
+simple poles with $a_j>0$ and $\operatorname{Im}\pole_j<0$ (such an $S$ maps the upper half-plane into itself). Then
+$\Kq(S^{1+\varepsilon})$ tends to $\pi^2/12$ as $\varepsilon\to0^+$, with a slope $\slope(S)$ at $\varepsilon=0$. For one
+pole, $\slope=\pi^2/6-\tfrac32\zeta(3)<0$. We prove that $\slope(S)<0$ for every $S$ with two poles, so for each such $S$,
+$\Kq(S^{1+\varepsilon})<\pi^2/12$ for all sufficiently small $\varepsilon>0$ (depending on $S$). The proof is
+computer-assisted. The slope has an explicit finite-part integral formula. Its negativity is proved analytically when the
+poles are deep compared with their distance apart, and when the masses are very unequal. All other cases are reached by integrating
+the depth derivative of the finite-part integral down from infinite depth: for depths above a small threshold this derivative is
+bounded by interval arithmetic, while explicit estimates cover smaller depths. Liu's conjecture itself remains open.
+The two-pole results (Theorems~\ref{thm:main} and~\ref{thm:deficit}) use the computer-checked bounds of Proposition~\ref{prop:certificate}.
+These results are verified in Lean.\footnotemark[2]
+\end{abstract}
+
+\noindent\textit{2020 Mathematics Subject Classification:} 30H20 (primary); 47B38, 65G30 (secondary).\\
+\textit{Keywords:} Bergman projection, Liu's conjecture, Pick function, computer-assisted proof, interval arithmetic.
+
+\section{Introduction}\label{sec:intro}
+We show that for every two-pole Pick function $S(z)=-a_1/(z-\pole_1)-a_2/(z-\pole_2)$, with $a_1,a_2>0$ and
+$\operatorname{Im}\pole_1,\operatorname{Im}\pole_2<0$, there is $\varepsilon_0(S)>0$ such that $F=S^{1+\varepsilon}$ satisfies
+\eqref{eq:K-intro} below with strict inequality for $0<\varepsilon<\varepsilon_0(S)$. If Liu's conjecture on the Bergman projection holds for all
+$p$ near $2$, then the inequality \eqref{eq:K-intro} of Section~\ref{sec:near2} holds for every $F$ that meets the hypotheses of Proposition~\ref{prop:liu-K}. So for
+$0<\varepsilon<\varepsilon_0(S)$ the functions $S^{1+\varepsilon}$ cannot disprove the conjecture by way of
+Proposition~\ref{prop:liu-K}.
+
+\subsection{Liu's value and the known bounds}\label{sec:liu}
+The Bergman projection $\Bp$ of the upper half-plane $\U$ is the orthogonal projection of $L^2(\U)$ onto the analytic
+functions in $L^2(\U)$; it extends to a bounded operator on $L^p(\U)$ for every $1<p<\infty$. Its norm there is not known
+for any $p\ne2$. Liu proved the two-sided estimate (the case $n=0$ of~\cite[Theorem~1]{Liu2018}, which is stated for the Siegel upper
+half-space in $\C^{n+1}$; for $n=0$ it is $\U$)
+\[
+  \Gamma(2/p)\,\Gamma(2/p')\ \le\ \norm{\Bp}_{L^p\to L^p}\ \le\ \frac{\pi}{\sin(\pi/p)},\qquad \frac1p+\frac1{p'}=1,
+\]
+and conjectured that the lower bound is the norm~\cite{Liu2018}. On the unit disc, Dostani\'c had conjectured
+$\norm{\Bp}_{L^p\to L^p}=\csc(\pi/p)$~\cite{Dostanic}; Liu's lower bound $\Gamma(2/p)\Gamma(2/p')$ on the disc~\cite{Liu2015} disproved
+this, and Liu conjectured that this lower bound is the norm on the disc~\cite{Liu2015} (see also~\cite{LPZ}).
+This is the Bergman-space counterpart of the Gohberg--Krupnik problem for the Riesz projection onto the Hardy space, whose exact $L^p$ norm $\csc(\pi/p)$ was proved by Hollenbeck and Verbitsky~\cite{HV}. For weighted Bergman projections on the disc, the lower bound of~\cite{LPZ} converges to $\csc(\pi/p)$ in the Hardy-space limit $\alpha\to-1$, lending support to Liu's value; however, as noted in~\cite[Section~5]{LPZ}, the plurisubharmonicity argument of~\cite{HV} does not carry over because $(I-\Bp)f$ is in general not anti-analytic and too irregular. Testing whether multi-pole perturbations can violate the second-order consequence~\eqref{eq:K-intro} near $p=2$ therefore offers a concrete check of Liu's conjecture where no proof or counterexample is known.
+
+\subsection{Near $p=2$: the quotient $\Kq$}\label{sec:near2}
+At $p=2$ the norm is $1$. Write $p=2+\delta$. Liu's value is $1+\pi^2\delta^2/24+O(\delta^3)$, so its $p$-th power is
+$1+\kz\delta^2+O(\delta^3)$ with $\kz=\pi^2/12$. Below, $\norm{\cdot}$ is the norm of $L^2(\U,dx\,dy/\pi)$. Let $F$ be
+zero-free and analytic in $\U$, with $F$ and $F\log|F|$ in $L^2(\U)$, and put $G=(I-\Bp)(F\log|F|)$. Since $\Bp(F-\delta G)=F$, the ratio
+$\norm{F}_p^p/\norm{F-\delta G}_p^p$ is at most $\norm{\Bp}_{L^p\to L^p}^{\,p}$, and its expansion to second order in $\delta$
+shows (Proposition~\ref{prop:liu-K}): if Liu's conjecture holds for
+all $p$ near $2$, then
+\begin{equation}\label{eq:K-intro}
+  \Kq(F)=\frac{\norm{(I-\Bp)(F\log|F|)}^2}{\norm{F}^2}\ \le\ \kz=\frac{\pi^2}{12}
+\end{equation}
+for every zero-free $F$ that satisfies the two conditions of Proposition~\ref{prop:liu-K}. So one such $F$ with
+$\Kq(F)>\pi^2/12$ would disprove Liu's conjecture for all $p\ne2$ close to $2$.
+
+\subsection{The level $\pi^2/12$ and the critical family}\label{sec:plateau}
+For a zero-free $F$ with $F\log F\in A^2$ one has $\Kq(F)=\norm{(I-\Bp)(F\Arg F)}^2/\norm{F}^2$ (Section~\ref{sec:K}).
+The function $F=-1/z$ is not in $L^2(\U)$, and neither is $F\Arg F$, so $(I-\Bp)(F\Arg F)$ is not defined. Subtracting the
+analytic function $\frac\pi2F$ would not change $(I-\Bp)(F\Arg F)$ if both were in $L^2$; for $F=-1/z$ this suggests
+$v=F(\Arg F-\pi/2)=-(\pi/2-\theta)/z$ ($z=re^{i\theta}$). This $v$ has the same $\bar\partial$-derivative as $F\Arg F$, and it
+is the far-field form of the function $v_S$ of Section~\ref{sec:vS} (Lemma~\ref{lem:far}). It satisfies
+$\int|v|^2\,dA=\frac{\pi^2}{12}\int|F|^2\,dA$ on every half-annulus $\{r_1<|z|<r_2\}$, since $|F|^2=|z|^{-2}$ and
+$\int_0^\pi(\pi/2-\theta)^2\,d\theta=\pi^3/12$; for $-1/z$ this ratio is $\pi^2/12$. To construct square-integrable
+families with this limiting decay, let
+\[
+  S(z)=-\sum_{j=1}^{n}\frac{a_j}{z-\pole_j},\qquad a_j>0,\quad\operatorname{Im}\pole_j<0,
+\]
+a finite sum of simple poles in the lower half-plane with positive masses $a_j$. Such an $S$ maps $\U$ into $\U$; functions
+with this property are called Pick (or Nevanlinna) functions. Far away, $S(z)\approx-(a_1+\dots+a_n)/z$. For $\varepsilon>0$ the power $S^{1+\varepsilon}$ lies in
+$L^2(\U)$, and $\Kq(S^{1+\varepsilon})\to\pi^2/12$ as $\varepsilon\to0^+$. The question is whether $\Kq(S^{1+\varepsilon})$
+approaches $\pi^2/12$ from below or from above. We show
+(Proposition~\ref{prop:slope}) that
+\[
+  \Kq\bigl(S^{1+\varepsilon}\bigr)=\frac{\pi^2}{12}+\slope(S)\,\varepsilon+o(\varepsilon)\qquad(\varepsilon\to0^+),
+\]
+where the slope $\slope(S)$ is given by an explicit finite-part integral. If $\slope(S)>0$ for one $S$, then
+$\Kq(S^{1+\varepsilon})>\pi^2/12$ for small $\varepsilon$, and Liu's conjecture fails for $p$ near $2$ (Proposition~\ref{prop:liu-K}
+and Lemma~\ref{lem:liu-K-family}). For one pole the slope is
+$\pi^2/6-\tfrac32\zeta(3)=-0.1581\ldots$ (Corollary~\ref{cor:one-pole}).
+
+\subsection{The result}\label{sec:result}
+\begin{theorem}\label{thm:main}
+Let $S(z)=-a_1/(z-\pole_1)-a_2/(z-\pole_2)$ with $a_1,a_2>0$ and $\operatorname{Im}\pole_1,\operatorname{Im}\pole_2<0$. Then
+$\slope(S)<0$. Consequently there is $\varepsilon_0=\varepsilon_0(S)>0$ such that
+\[
+  \Kq\bigl(S^{1+\varepsilon}\bigr)<\frac{\pi^2}{12}\qquad\text{for }0<\varepsilon<\varepsilon_0 .
+\]
+\end{theorem}
+
+The proof is computer-assisted (Section~\ref{sec:computer}). Table~\ref{tab:before-after} shows what was known about this
+question before this paper. Theorem~\ref{thm:main} does not change the known bounds for $\norm{\Bp}_{L^p\to L^p}$.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}p{0.44\textwidth}p{0.44\textwidth}@{}}
+\toprule
+Best result before this paper & New result \\
+\midrule
+\multicolumn{2}{@{}p{0.9\textwidth}@{}}{\emph{Can $\Kq(S^{1+\varepsilon})$, with $S$ a sum of poles as in
+Section~\ref{sec:plateau}, exceed $\pi^2/12$ for small $\varepsilon>0$? Such a function would disprove Liu's conjecture
+for $p$ near $2$ (Proposition~\ref{prop:liu-K} and Lemma~\ref{lem:liu-K-family}).}}\\
+\addlinespace[0.3ex]
+Not known. [Liu's lower bound is the limit of the quotients $\norm{\Bp f}_p/\norm{f}_p$ of test functions built from one pole \cite[proof of Theorem~1; $p\ge2$]{Liu2018}.]
+&
+No, for two poles: $\Kq(S^{1+\varepsilon})<\pi^2/12$ for $0<\varepsilon<\varepsilon_0(S)$, for every two-pole Pick
+function $S$ (Theorem~\ref{thm:main}; computer-assisted). Three or more poles: open. \\
+\bottomrule
+\end{tabular}
+\caption{The question of Theorem~\ref{thm:main}: what was known before this paper, and the new result.}\label{tab:before-after}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\input{figures/fig1_result_pair.tex}
+\caption{Green: proved in this paper ($\Kq(S^{1+\varepsilon})<\pi^2/12$ for every two-pole $S$ and $0<\varepsilon<\varepsilon_0(S)$, Theorem~\ref{thm:main}; $\varepsilon_0(S)$ is schematic and not explicit). Grey (hatched): not known before this paper (left) or outside Theorem~\ref{thm:main} (right). Along $S^{1+\varepsilon}$, $\Kq\to\pi^2/12$ as $\varepsilon\to0^+$; Liu's conjecture for $p$ near $2$ excludes values above $\pi^2/12$ (Proposition~\ref{prop:liu-K} and Lemma~\ref{lem:liu-K-family}). Solid line (right): first-order approximation for one pole (Corollary~\ref{cor:one-pole}). Shaded regions mark what is proved about the question, not attainable values of $\Kq$.}\label{fig:result}
+\end{figure}
+
+
+\subsection{Idea of the proof}\label{sec:idea}
+The slope is $\slope(S)=-2\marg(S)$, where the margin $\marg(S)=\Def(S)/\mass^2-\pi^2/12$ is built from a finite-part
+integral $\Def(S)$, the deficit (Section~\ref{sec:setting}), and $\mass=a_1+a_2$. So Theorem~\ref{thm:main} says
+$\marg(S)>0$.
+Three tools bound it from below.
+\begin{enumerate}[label=(\alph*)]
+\item A \emph{witness identity} (Lemma~\ref{lem:witness}): for every witness $W$ (an analytic function on $\U$ that tends to
+  $\pi/2$ at infinity at the rate of Definition~\ref{def:witness}), $\Def(S)$ is at least an explicit integral built from $S$ and $W$, with equality for one optimal $W$. For one pole the
+  optimal $W$ is elementary. With it we treat two poles close together compared with their depth (Lemma~\ref{lem:cluster}); a blend of the two
+  single-pole witnesses treats two poles of which one has at most $2^{-12}$ times the mass of the other, in any position (Lemma~\ref{lem:smallmass}).
+\item A \emph{flux identity} (Lemma~\ref{lem:flux}): if both poles move down together, the derivative of the margin is an
+  integral over the real line of elementary functions. When both poles are deep compared with their separation, $S$ is close to a single pole, and (a) gives a lower bound
+  for the margin there that tends to the one-pole margin $\tfrac34\zeta(3)-\pi^2/12>0$. So the margin at any depth is at
+  least this number minus the
+  integral of the flux (Lemma~\ref{lem:anchor}).
+\item A \emph{computer certificate} (Section~\ref{sec:computer}): after normalisation, a two-pole function has three
+  parameters: the logarithm $s=\log(a_2/a_1)$ of the mass ratio, the angle $\gamma$ of the segment between the poles
+  (Figure~\ref{fig:setting}), and the depth $u$. After Lemma~\ref{lem:smallmass} it remains to treat $(s,\gamma)\in[-25/3,25/3]\times[0,\pi/2]$, which is covered by $168$ boxes. On each box, a computer program
+  bounds the integral of the flux in interval arithmetic from infinity down to a depth $u_B$ between $e^{-52.5}$ and
+  $e^{-17.5}$, and analytic estimates
+  (Lemmas~\ref{lem:prefix} and~\ref{lem:mixededge}) handle the rest.
+\end{enumerate}
+
+\begin{figure}[ht]
+\centering
+\input{figures/fig2_setting.tex}
+\caption{A two-pole Pick function after normalisation \eqref{eq:normal}: the shallower pole at $\pole_1=-iu$, the other
+pole at $\pole_2=\pole_1+e^{-i\gamma}$, with masses $a_1,a_2$ (dot sizes) and $s=\log(a_2/a_1)$.}\label{fig:setting}
+\end{figure}
+
+Section~\ref{sec:open} discusses what stays open: Pick sums with more poles, the inequality~\eqref{eq:K-intro} for general
+$F$, and Liu's conjecture itself.
+
+\section{Setting}\label{sec:setting}
+
+\subsection{The Bergman projection and the quotient $\Kq$}\label{sec:K}
+Let $\U=\{z\in\C:\operatorname{Im}z>0\}$ be the upper half-plane, with the normalised area measure $dA=dx\,dy/\pi$. We write
+$L^2=L^2(\U,dA)$ with inner product $\langle\cdot,\cdot\rangle$ and norm $\norm{\cdot}$, and $A^2$ for the Bergman space of
+analytic functions in $L^2$. The Bergman projection $\Bp$ is the orthogonal projection of $L^2$ onto $A^2$. We use
+$\partial=\tfrac12(\partial_x-i\partial_y)$, $\bar\partial=\tfrac12(\partial_x+i\partial_y)$ and $\Delta=4\partial\bar\partial$. For
+$h\in L^2$, the function $(I-\Bp)h$ is the unique solution in $L^2$ of the equation $\bar\partial(\cdot)=\bar\partial h$ (in the sense of distributions)
+that is orthogonal to $A^2$; among all solutions in $L^2$ it has the least norm.
+
+For $F\in A^2$, $F\not\equiv0$, with $F\log|F|\in L^2$, put
+\begin{equation}\label{eq:K}
+  \Kq(F)=\frac{\norm{(I-\Bp)(F\log|F|)}^2}{\norm{F}^2}.
+\end{equation}
+The quotient does not change when $F$ is multiplied by a nonzero constant $c$, because $cF\log|cF|$ differs from
+$cF\log|F|$ by $c\log|c|\,F\in A^2$. The formula for $\Kq$ in Section~\ref{sec:plateau} is elementary: if $F\log F\in A^2$,
+then $F\log F=F\log|F|+iF\Arg F$ is analytic, so $(I-\Bp)(F\log|F|)=-i\,(I-\Bp)(F\Arg F)$.
+
+\subsection{Pick sums}
+\begin{definition}\label{def:pick}
+A \emph{Pick sum} is a function
+\[
+  S(z)=-\sum_{j=1}^{n}\frac{a_j}{z-\pole_j},\qquad a_j>0,\quad \operatorname{Im}\pole_j<0 .
+\]
+Its \emph{total mass} is $\mass=a_1+\dots+a_n$. For $n=2$ we call $S$ a \emph{two-pole Pick function}.
+\end{definition}
+Since $\operatorname{Im}\bigl(-1/(z-\pole)\bigr)=\operatorname{Im}(z-\pole)/|z-\pole|^2$, we have
+\[
+  \operatorname{Im}S(z)=\sum_{j}a_j\,\frac{\operatorname{Im}z-\operatorname{Im}\pole_j}{|z-\pole_j|^2}>0
+  \qquad(\operatorname{Im}z\ge0).
+\]
+So $S$ maps the closed half-plane $\overline{\U}$ into $\U$; in particular $S$ has no zero on $\overline{\U}$, and its argument
+$\Arg S$ is a continuous function on $\overline{\U}$ with values in $(0,\pi)$. At infinity $S(z)=-\mass/z+O(|z|^{-2})$. For $\varepsilon>0$ we put
+\[
+  \crit{\varepsilon}=S^{1+\varepsilon}=\exp\bigl((1+\varepsilon)\log S\bigr),\qquad \operatorname{Im}\log S=\Arg S\in(0,\pi).
+\]
+Then $\crit{\varepsilon}$ is bounded and analytic on $\U$ and $|\crit{\varepsilon}(z)|\sim\mass^{1+\varepsilon}|z|^{-1-\varepsilon}$
+at infinity, so $\crit{\varepsilon}\in A^2$ and $\crit{\varepsilon}\log|\crit{\varepsilon}|\in L^2$; moreover
+$\norm{\crit{\varepsilon}}^2=\mass^2/(2\varepsilon)+O(1)$ as $\varepsilon\to0^+$, since
+$\int_{\U\cap\{|z|>1\}}|z|^{-2-2\varepsilon}\,dA=1/(2\varepsilon)$. We call $\varepsilon\mapsto\crit{\varepsilon}$ the
+\emph{critical family} of $S$.
+
+\subsection{The function $v_S$ and the deficit}\label{sec:vS}
+Let $S$ be a Pick sum and put $f_S=S\Arg S$. Since $\Arg S=\operatorname{Im}\log S$, a short computation gives
+\begin{equation}\label{eq:source}
+  \bar\partial f_S=S\,\bar\partial\Arg S=\frac{i}{2}\,\frac{S}{\overline S}\,\overline{S'}=:\rho_S,
+  \qquad |\rho_S|=\tfrac12|S'|.
+\end{equation}
+The function $f_S$ is not in $L^2$: it decays only like $1/|z|$. But its $\bar\partial$-derivative $\rho_S$ is smooth on
+$\overline{\U}$ and $O(|z|^{-2})$ at infinity. Let $U_S$ be the bounded solution of
+\[
+  -\Delta U_S=2\rho_S\ \text{ in }\U,\qquad U_S=0\ \text{ on }\R,
+\]
+and put $v_S=-2\,\partial U_S$. The bounded solution exists and is unique. The difference of two bounded solutions is a
+bounded harmonic function on $\U$ that vanishes on $\R$, hence $0$. For existence, note that $|z-\pole_j|\ge|z-\operatorname{Re}\pole_j|$ on $\U$, so $|\rho_S|\le\tfrac12\sum_j a_j|z-\operatorname{Re}\pole_j|^{-2}$;
+and for real $t$ the bounded solution of $-\Delta U=|z-t|^{-2}$ with zero boundary values is
+$\tfrac12\theta_t(\pi-\theta_t)$, $\theta_t=\arg(z-t)\in(0,\pi)$, which is at most $\pi^2/8$; so the Green potential of $2\rho_S$ converges absolutely and is bounded by
+$\tfrac{\pi^2}8\sum_ja_j$. Then $\bar\partial v_S=-\tfrac12\Delta U_S=\rho_S=\bar\partial f_S$. Since $\rho_S$ is smooth on a
+neighbourhood of the closed half-plane, $U_S$ is smooth up to $\R$ (boundary Schauder estimates), so $v_S$ is continuous on
+$\overline{\U}$. For an analytic $F$ that is zero-free on $\overline{\U}$ and decays
+fast enough that $F\Arg F\in L^2$, the same construction (with $F$ in place of $S$) gives exactly $(I-\Bp)(F\Arg F)$ (see
+Lemma~\ref{lem:C-proj} for the precise statement); so $v_S$ plays the role of ``$(I-\Bp)(S\Arg S)$'' for $S$, although
+$S\Arg S$ is not in $L^2$.
+
+\begin{lemma}[Dirichlet estimates]\label{lem:dirichlet}
+Let $V$ be smooth on $\overline{\U}$ and zero on $\R$, and write $r=|z|$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $|\nabla V(z)|\le C_0\bigl(r^{-1}\sup|V|+r\sup|\Delta V|\bigr)$, with the suprema over $\U\cap\{r/4<|z'|<2r\}$ and an
+  absolute constant $C_0$.
+\item If $V$ is bounded and $|\Delta V|\le C(1+|z|)^{-3}$, then, as $r\to\infty$, $V=O((1+\log r)/r)$ and $\nabla V=O((1+\log r)/r^2)$,
+  with constants that depend only on $C$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) If $\operatorname{Im}z\ge r/4$, the interior estimate on the disc of radius $r/8$ about $z$, which lies in
+$\U\cap\{r/4<|z'|<2r\}$, gives the bound. If $\operatorname{Im}z<r/4$, then $z$ lies in the half-disc of radius $r/4$ about
+$\operatorname{Re}z$, and the half-disc of radius $r/2$ about $\operatorname{Re}z$ lies in $\{r/4<|z'|<2r\}$. Rescale it to unit
+size. The boundary $W^{2,3}$ estimate for zero Dirichlet data on the inner half-disc (any exponent above $2$ will do),
+together with the embedding of $W^{2,3}$ into $C^1$ in two dimensions, gives the same bound.
+
+(b) The Green potential of a source of size $O((1+|z'|)^{-3})$ on $\U$ is $O((1+\log r)/r)$. Indeed, the Green function is a
+constant multiple of $k(z,z')=\log\bigl(|z-\bar z'|/|z-z'|\bigr)$; split the source into $|z'|<r/2$, where $k(z,z')\le C\operatorname{Im}z'/r$
+and the part contributes $O((1+\log r)/r)$; $r/2\le|z'|\le2r$, where $\int k(z,z')\,dA(z')=O(r^2)$ over the region and the
+source is $O(r^{-3})$; and $|z'|>2r$, where $k(z,z')\le Cr/|z'|$ and the part is $O(1/r)$. This potential is bounded and zero
+on $\R$, like $V$; so $V$ is the Green potential of $-\Delta V$, by the uniqueness of the bounded solution. Then (a) gives
+$\nabla V=O\bigl(r^{-1}(1+\log r)/r+r\cdot r^{-3}\bigr)=O((1+\log r)/r^2)$.
+\end{proof}
+
+\begin{lemma}[Far field]\label{lem:far}
+Let $S$ be a Pick sum of total mass $\mass$, write $z=re^{i\theta}$, and put $U_0=\tfrac{i\mass}{2}\,\theta(\pi-\theta)$. As
+$r\to\infty$, uniformly in $\theta\in[0,\pi]$,
+\[
+  U_S=U_0+O\Bigl(\frac{1+\log r}{r}\Bigr),\qquad
+  \nabla(U_S-U_0)=O\Bigl(\frac{1+\log r}{r^2}\Bigr),\qquad
+  v_S=-\mass\,\frac{\pi/2-\theta}{z}+O\Bigl(\frac{1+\log r}{r^2}\Bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+From $S=-\mass/z+O(r^{-2})$ and $S'=\mass/z^2+O(r^{-3})$ we get $S/\overline S=e^{-2i\theta}(1+O(r^{-1}))$ and hence
+$\rho_S=\tfrac{i\mass}{2}r^{-2}+O(r^{-3})$. In polar coordinates $\Delta\bigl(\theta(\pi-\theta)\bigr)=-2r^{-2}$, so
+$U_0$ solves $-\Delta U_0=i\mass r^{-2}$ away from the origin and vanishes on $\R$. Let $U_1=U_S-U_0$, with $U_0$ cut off
+smoothly near the origin. Then $U_1$ is smooth on $\overline{\U}$, bounded and zero on $\R$, and $|\Delta U_1|\le C(1+|z|)^{-3}$; so
+Lemma~\ref{lem:dirichlet}(b) gives $U_1=O((1+\log r)/r)$ and $\nabla U_1=O((1+\log r)/r^2)$. These are the first two bounds. Finally
+$\partial\theta=1/(2iz)$, so $-2\partial U_0=-\mass(\pi/2-\theta)/z$, and $v_S=-2\partial U_S$ gives the third.
+\end{proof}
+
+\begin{definition}[Deficit and margin]\label{def:deficit}
+For a Pick sum $S$ of total mass $\mass$, the \emph{deficit} of $S$ is
+\begin{equation}\label{eq:deficit}
+  \Def(S)=\lim_{R\to\infty}\int_{\U\cap\{|z|<R\}}\bigl(\kz|S|^2-|v_S|^2\bigr)\,dA,
+\end{equation}
+and its \emph{margin} is $\marg(S)=\Def(S)/\mass^2-\kz$.
+\end{definition}
+
+\begin{lemma}\label{lem:deficit}
+The limit \eqref{eq:deficit} exists and is finite. The deficit is unchanged when $S(z)$ is replaced by $S(z-x_0)$ with
+$x_0\in\R$, by $\lambda^{-1}S(z/\lambda)$ with $\lambda>0$, or by $-\overline{S(-\bar z)}$; and $\Def(cS)=c^2\Def(S)$ for $c>0$. In
+particular the margin depends only on the mass fractions $a_j/\mass$ and on the pole positions up to real translation,
+dilation and the reflection $\pole\mapsto-\bar\pole$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:far} the integrand equals $\mass^2r^{-2}\bigl(\kz-(\pi/2-\theta)^2\bigr)+O\bigl((1+\log r)r^{-3}\bigr)$ for large
+$r$. With $dA=r\,dr\,d\theta/\pi$, the main term integrates over the half-annulus $\{R_1<r<R_2\}$ to
+$\pi^{-1}\mass^2\log(R_2/R_1)\int_0^\pi\bigl(\kz-(\pi/2-\theta)^2\bigr)d\theta$, and the last integral is $\pi\kz-\pi^3/12=0$. The
+remainder is integrable. So the integrals over $\{|z|<R\}$ form a Cauchy family as $R\to\infty$. The three maps send $S$
+to Pick sums with the same masses (the poles move to $\pole_j+x_0$, $\lambda\pole_j$ and $-\bar\pole_j$, respectively), and
+they carry $v_S$ to the corresponding function by uniqueness of the bounded solution; and $v_{cS}=cv_S$. Dilation and reflection preserve
+$|S|^2dA$ and the half-discs centred at $0$. A translation moves the centre of the half-disc; the symmetric difference
+of the two half-discs of radius $R$ has area $O(R)$, and the integrand is $O(R^{-2})$ there, so the change tends to $0$.
+\end{proof}
+
+\section{From the slope to the deficit}\label{sec:slope}
+
+\subsection{Liu's conjecture near $p=2$}
+For $1<p<\infty$ let $p'=p/(p-1)$. Liu conjectured \cite{Liu2018} that the norm of $\Bp$ on $L^p(\U,dA)$ equals
+\begin{equation}\label{eq:liu}
+  \lambda_p=\Gamma(2/p)\,\Gamma(2/p')=\frac{\pi x}{\sin\pi x},\qquad x=\Bigl|1-\frac2p\Bigr| ;
+\end{equation}
+the second form follows, with $y=2/p$, from $\Gamma(2-y)=(1-y)\Gamma(1-y)$ and $\Gamma(y)\Gamma(1-y)=\pi/\sin\pi y$, since
+$t\mapsto\pi t/\sin\pi t$ is even. Write $p=2+\delta$. Then $x=|\delta|/(2+\delta)$ (as $p>0$), so
+$\lambda_p=1+\pi^2\delta^2/24+O(\delta^3)$ and
+\begin{equation}\label{eq:liu-second}
+  \lambda_p^{\,p}=1+\kz\,\delta^2+O(\delta^3),\qquad \kz=\frac{\pi^2}{12}.
+\end{equation}
+The next proposition turns \eqref{eq:liu-second} into an inequality at $p=2$. Its proof is in
+Appendix~\ref{app:slope}.
+
+\begin{proposition}\label{prop:liu-K}
+Let $F\in A^2$ have no zeros in $\U$, put $L=\bigl|\log|F|\bigr|$, and assume that for some $\eta_0>0$
+\[
+  \int_\U|F|^p(1+L)^5\,dA<\infty\ \text{ for }|p-2|\le\eta_0 .
+\]
+Put $G=(I-\Bp)(F\log|F|)$, and assume also that $|G|\le C\,|F|\,(1+L)$ on $\U$ for some $C>0$. If $\norm{\Bp}_{L^{p_n}\to L^{p_n}}\le\lambda_{p_n}$ for a sequence $p_n\to2$, $p_n\ne2$, then $\Kq(F)\le\kz$.
+Equivalently: if $\Kq(F)>\kz$, then $\norm{\Bp}_{L^p\to L^p}>\lambda_p$ for every $p\ne2$ close enough to $2$.
+\end{proposition}
+The function $G$ is defined, since the first hypothesis at $p=2$ gives $F\log|F|\in L^2$: $|F\log|F||\le|F|(1+L)$.
+
+\begin{lemma}\label{lem:liu-K-family}
+Let $S$ be a Pick sum and $0<\varepsilon<1$. Then $F=S^{1+\varepsilon}$ satisfies the hypotheses of
+Proposition~\ref{prop:liu-K}, for every $0<\eta_0<2\varepsilon/(1+\varepsilon)$.
+\end{lemma}
+
+\begin{proof}
+For $\operatorname{Im}z\ge0$ we have $\operatorname{Im}S(z)>0$ (Section~\ref{sec:setting}), so $S$ has no zero on $\overline{\U}$, and
+$zS(z)\to-\mass$ as $z\to\infty$. Since $S$ is analytic near $\overline{\U}$ and maps $\overline{\U}$ into $\U$, $F$ is analytic near
+$\overline{\U}$. Hence $c(1+|z|)^{-1-\varepsilon}\le|F|\le C(1+|z|)^{-1-\varepsilon}$ on $\overline{\U}$, and
+$L\le C(1+\log(1+|z|))$; in particular $F\in A^2$ and $F\log|F|\in L^2$. The integral $\int_\U|F|^p(1+L)^5\,dA$ converges when $p(1+\varepsilon)>2$, that is, for
+$|p-2|\le\eta_0$ with $\eta_0<2\varepsilon/(1+\varepsilon)$. Next, the source $\rho_\varepsilon=\bar\partial(F\log|F|)=\tfrac12(F/\overline F)\,\overline{F'}$ is smooth on $\overline{\U}$ and satisfies
+$|\rho_\varepsilon|=\tfrac12|F'|\le C(1+|z|)^{-2-\varepsilon}$. For such a source $\rho$ let $\mathcal C\rho=-2\,\partial V$, where $V$ is
+the bounded solution of $-\Delta V=2\rho$ in $\U$ with $V=0$ on $\R$ (Appendix~\ref{app:slope}). By Lemma~\ref{lem:C-proj},
+$G=\mathcal C\rho_\varepsilon$ is continuous on $\overline{\U}$ and $O(|z|^{-1-\varepsilon})$, so $|G|\le C(1+|z|)^{-1-\varepsilon}$. With the lower
+bound on $|F|$, $|G|\le C'|F|\le C'|F|(1+L)$.
+\end{proof}
+
+\subsection{The slope along the critical family}
+A Pick sum $S$ behaves like $-\mass/z$ far away, and for $-\mass/z$ the ratio of $\int|v|^2$ to $\int|F|^2$ over every
+half-annulus is $\kz$, as in Section~\ref{sec:plateau}. The following proposition says how $\Kq$ leaves the level $\kz$ along the family; its proof is in
+Appendix~\ref{app:slope}.
+
+\begin{proposition}[Slope formula]\label{prop:slope}
+Let $S$ be a Pick sum of total mass $\mass$. Then, as $\varepsilon\to0^+$,
+\[
+  \Kq\bigl(S^{1+\varepsilon}\bigr)=\kz+\slope(S)\,\varepsilon+o(\varepsilon),\qquad
+  \slope(S)=2\Bigl(\kz-\frac{\Def(S)}{\mass^2}\Bigr)=-2\,\marg(S).
+\]
+\end{proposition}
+
+So $\Kq(S^{1+\varepsilon})$ falls below $\kz$ for all small $\varepsilon>0$ when the margin $\marg(S)$ is positive, and rises above $\kz$
+when $\marg(S)<0$. For one pole the margin is explicit.
+
+\begin{corollary}[One pole]\label{cor:one-pole}
+For $S(z)=-a/(z-\pole)$ with $a>0$ and $\operatorname{Im}\pole<0$,
+\[
+  \Def(S)=\done\,a^2,\qquad \done=\tfrac34\zeta(3)=0.9015426\ldots,\qquad
+  \marg(S)=\done-\kz=0.0790756\ldots>0 .
+\]
+\end{corollary}
+
+\begin{proof}
+By Lemma~\ref{lem:deficit} the margin is the same for every single pole, so we may take $S(z)=-1/(z+i)$. Then
+$S^{1+\varepsilon}=e^{i\pi(1+\varepsilon)}(z+i)^{-1-\varepsilon}$, and $\Kq$ ignores the constant factor. Lemma~\ref{lem:cap} in
+Appendix~\ref{app:single} gives $\Kq\bigl((z+i)^{-1-\varepsilon}\bigr)=\kz+\bigl(\pi^2/6-\tfrac32\zeta(3)\bigr)\varepsilon+O(\varepsilon^2)$.
+Comparing with Proposition~\ref{prop:slope}, $-2\marg(S)=\pi^2/6-\tfrac32\zeta(3)$, that is $\marg(S)=\tfrac34\zeta(3)-\pi^2/12$.
+\end{proof}
+
+\subsection{The theorem in terms of the deficit}
+By Proposition~\ref{prop:slope}, Theorem~\ref{thm:main} is equivalent to the following statement, which we prove in the
+rest of the paper.
+
+\begin{theorem}\label{thm:deficit}
+Every two-pole Pick function $S$ of total mass $\mass$ satisfies $\Def(S)>\kz\,\mass^2$, that is, $\marg(S)>0$.
+\end{theorem}
+
+\section{The witness identity}\label{sec:witness}
+The deficit is defined through the solution $v_S$ of a boundary value problem. The
+identity below bounds $\Def(S)$ from below by an explicit integral, in which a freely chosen analytic function $W$ replaces
+the unknown part. The identity is the minimum-norm property of $I-\Bp$, with the divergent norms replaced by the finite part \eqref{eq:deficit}.
+
+Write $D_R=\U\cap\{|z|<R\}$ and $z=re^{i\theta}$.
+\begin{definition}\label{def:witness}
+A \emph{witness} is a function $W$ that is analytic on $\U$, continuous on $\overline{\U}$, and satisfies
+$W(z)=\pi/2+O\bigl((1+\log r)/r\bigr)$ as $r\to\infty$, uniformly in $\theta$. For a Pick sum $S$ and a witness $W$ put
+\[
+  L_S[W]=\lim_{R\to\infty}\int_{D_R}\bigl(\kz|S|^2-|S|^2\,|\Arg S-W|^2\bigr)\,dA .
+\]
+\end{definition}
+
+The next lemma says that $v_S$ is orthogonal to analytic functions that decay fast enough.
+
+\begin{lemma}[Orthogonality]\label{lem:orth}
+Let $S$ be a Pick sum, and let $g$ be analytic on $\U$ and continuous on $\overline{\U}$, with $g=O\bigl((1+\log r)/r^2\bigr)$ as
+$r\to\infty$, uniformly in $\theta$. Then $v_S\bar g$ is integrable on $\U$ and
+\[
+  \int_\U v_S\,\bar g\,dA=0 .
+\]
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:far}, $v_S=O(1/r)$, so $v_S\bar g=O((1+\log r)/r^3)$ is integrable on $\U$.
+
+Since $\partial\bar g=\overline{\bar\partial g}=0$, we have $v_S\bar g=-2\,\partial(U_S\bar g)$ on
+$\U$. For $0<\tau<R$, Green's formula on $D_{R,\tau}=D_R\cap\{\operatorname{Im}z>\tau\}$ gives
+$\int_{D_{R,\tau}}\partial(U_S\bar g)\,dx\,dy=\tfrac{i}{2}\oint_{\partial D_{R,\tau}}U_S\bar g\,d\bar z$. Let $\tau\to0^+$: on the segment
+$\{\operatorname{Im}z=\tau\}$ the function $g$ is bounded and $U_S\to0$ uniformly, because $U_S$ is continuous on $\overline{\U}$
+and vanishes on $\R$. What remains is the integral over the half-circle $|z|=R$, where $|U_S\bar g|=O((1+\log R)/R^2)$ ($U_S$ is
+bounded) along a path of length $\pi R$, so it is $O((1+\log R)/R)$. Since $v_S\bar g$ is integrable, letting $R\to\infty$ gives
+$\int_\U v_S\bar g\,dA=0$.
+\end{proof}
+
+\begin{lemma}[Witness identity]\label{lem:witness}
+Let $S$ be a Pick sum and put $W^*_S=(f_S-v_S)/S$. Then $W^*_S$ is a witness, and for every witness $W$ the limit
+$L_S[W]$ exists and
+\[
+  L_S[W]=\Def(S)-\norm{S\,(W-W^*_S)}^2 .
+\]
+In particular $\Def(S)\ge L_S[W]$, with equality if and only if $W=W^*_S$.
+\end{lemma}
+
+\begin{proof}
+Since $\bar\partial(f_S-v_S)=0$ and $S$ has no zeros on $\overline{\U}$, $W^*_S$ is analytic on $\U$ and continuous on
+$\overline{\U}$. By Lemma~\ref{lem:far}, with $\Arg S=\pi-\theta+O(1/r)$,
+\[
+  f_S-v_S=-\mass\frac{\pi-\theta}{z}+\mass\frac{\pi/2-\theta}{z}+O\Bigl(\frac{1+\log r}{r^2}\Bigr)
+  =-\frac{\pi}{2}\,\frac{\mass}{z}+O\Bigl(\frac{1+\log r}{r^2}\Bigr),
+\]
+and dividing by $S=-\mass/z\,(1+O(1/r))$ gives $W^*_S=\pi/2+O((1+\log r)/r)$. So $W^*_S$ is a witness.
+
+Let $W$ be a witness and put $h=S(W^*_S-W)$. Then $h$ is analytic on $\U$, continuous on $\overline{\U}$ and
+$O((1+\log r)/r^2)$, so $h\in A^2$. Since $S(\Arg S-W)=f_S-SW=v_S+h$,
+\[
+  |S|^2|\Arg S-W|^2=|v_S|^2+|h|^2+2\operatorname{Re}\bigl(v_S\bar h\bigr).
+\]
+By Lemma~\ref{lem:orth} (with $g=h$), the product $v_S\bar h$ is integrable on $\U$ and its integral is $0$.
+
+Now integrate over $D_R$ and let $R\to\infty$: the terms $\kz|S|^2-|v_S|^2$ give $\Def(S)$, the term $|h|^2$ gives
+$\norm{h}^2$, and the cross term gives $0$.
+\end{proof}
+
+The lower bounds on $\Def(S)$ in this section and in Appendix~\ref{app:smallmass} come from Lemma~\ref{lem:witness} with
+explicit witnesses. For one pole the
+optimal witness is elementary (Lemma~\ref{lem:one-pole-witness} in Appendix~\ref{app:single}): for $S(z)=-a/(z-\pole_0)$ with
+$\pole_0=x_0-iy_0$,
+\begin{equation}\label{eq:omega}
+  W^*_S(z)=\omega\Bigl(\frac{z-x_0}{y_0}\Bigr),\qquad
+  \omega(z)=\frac{\pi}{2}+\frac{\operatorname{Log}(z+i)-\operatorname{Log}(2i)}{z-i},
+\end{equation}
+where $\operatorname{Log}$ is the principal logarithm (the singularity at $z=i$ is removable).
+
+\subsection{Poles close together}
+When the two poles are close compared with their depth, $S$ is close to the single pole at the mass centre, and the
+optimal witness of that single pole already gives the bound we need.
+
+\begin{lemma}[Merged poles]\label{lem:cluster}
+Let $S$ be a two-pole Pick function with masses $a_1,a_2$, total mass $\mass$, mass fractions $\mu_j=a_j/\mass$, mass centre
+$\pole_c=\mu_1\pole_1+\mu_2\pole_2$ of depth $u_c=-\operatorname{Im}\pole_c>0$ and separation $d=|\pole_1-\pole_2|$. If
+$d\le u_c/4$, then
+\[
+  \Def(S)\ \ge\ \done\,\mass^2-16.2\,\mu_1\mu_2\,\mass^2\,\frac{d^2}{u_c(u_c-d)} .
+\]
+\end{lemma}
+
+\begin{proof}
+Let $S_c(z)=-\mass/(z-\pole_c)$ and $\omega_c=W^*_{S_c}$, the optimal witness \eqref{eq:omega} of this single pole.
+It is a witness, so $\Def(S)\ge L_S[\omega_c]$ by Lemma~\ref{lem:witness}. Put $\tilde z=z-\pole_c$ and
+$e_j=\pole_j-\pole_c$, so that $\mu_1e_1+\mu_2e_2=0$, $|e_1|=\mu_2d$, $|e_2|=\mu_1d$. Then
+\[
+  \frac{S}{S_c}=\sum_j\mu_j\frac{\tilde z}{\tilde z-e_j}=1+\eta,\qquad
+  \eta=\sum_j\mu_j\frac{e_j}{\tilde z-e_j}=\sum_j\mu_j\frac{e_j^2}{\tilde z(\tilde z-e_j)},
+\]
+where the second form uses $\sum_j\mu_je_j=0$. On $\U$ we have $|\tilde z|\ge u_c$ and $|\tilde z-e_j|\ge|\tilde z|-d\ge(1-d/u_c)|\tilde z|$,
+so
+\[
+  |\eta|\le\frac{(\mu_1\mu_2^2+\mu_2\mu_1^2)\,d^2}{(1-d/u_c)|\tilde z|^2}=\frac{\mu_1\mu_2\,d^2}{(1-d/u_c)|\tilde z|^2}
+  \le\frac{\mu_1\mu_2\,d^2}{u_c(u_c-d)}\le\frac1{48}.
+\]
+Since $|\eta|<1$, $\Arg S=\Arg S_c+\Arg(1+\eta)$ and $|\Arg(1+\eta)|\le\arcsin|\eta|\le\tfrac\pi2|\eta|$. Put
+$\iota=\Arg S_c-\omega_c$. A direct expansion gives
+\begin{multline*}
+  |S|^2\bigl(\kz-|\Arg S-\omega_c|^2\bigr)-|S_c|^2\bigl(\kz-|\iota|^2\bigr)\\
+  =|S_c|^2\Bigl[(2\operatorname{Re}\eta+|\eta|^2)(\kz-|\iota|^2)-|1+\eta|^2\bigl(2\Arg(1+\eta)\operatorname{Re}\iota+\Arg(1+\eta)^2\bigr)\Bigr].
+\end{multline*}
+By Lemma~\ref{lem:one-pole-witness}, $|\kz-|\iota|^2|\le4.304$ and $|\operatorname{Re}\iota|\le\pi/2+\log2<2.264$. For
+$|\eta|\le1/48$ the absolute value of the bracket is therefore at most
+$|\eta|\bigl[8.608+4.304|\eta|+(1+|\eta|)^2(7.113+2.468|\eta|)\bigr]\le16.17\,|\eta|$. The single-pole part integrates to
+$L_{S_c}[\omega_c]=\Def(S_c)=\done\mass^2$ (equality case of Lemma~\ref{lem:witness} and Corollary~\ref{cor:one-pole}).
+The difference is absolutely integrable, and $\U\subset\{|\tilde z|\ge u_c\}$, so
+\[
+  \bigl|L_S[\omega_c]-\done\mass^2\bigr|\le16.17\,\frac{\mu_1\mu_2\,\mass^2d^2}{1-d/u_c}\int_{|\tilde z|\ge u_c}|\tilde z|^{-4}\,dA
+  =16.17\,\mu_1\mu_2\,\mass^2\,\frac{d^2}{u_c(u_c-d)},
+\]
+since $\int_{|\tilde z|\ge u_c}|\tilde z|^{-4}\,dx\,dy/\pi=u_c^{-2}$. With $\Def(S)\ge L_S[\omega_c]$ and $16.17<16.2$, this gives
+the lemma.
+\end{proof}
+
+\subsection{One mass much smaller than the other}
+Lemma~\ref{lem:smallmass} below puts no condition on the positions of the poles. Here a blended witness works:
+it follows each pole's own optimal witness near that pole. The proof, with explicit constants, is in
+Appendix~\ref{app:smallmass}.
+
+\begin{lemma}[Small mass ratio]\label{lem:smallmass}
+Let $S$ be a two-pole Pick function, and let $m_1\ge m_2$ be its two masses (the masses $a_1,a_2$ in decreasing order), so that $\mass=m_1+m_2$. If
+$m_2\le2^{-12}m_1$, then for every position of the two poles
+\[
+  \Def(S)-\kz\,\mass^2\ >\ 0.038\,m_1^2 ;
+\]
+in particular $\marg(S)>0$.
+\end{lemma}
+
+\section{Normalisation and the depth flux}\label{sec:flux}
+
+\subsection{Three coordinates}
+By Lemma~\ref{lem:deficit} the margin of a two-pole Pick function does not change under real translation, dilation, the
+reflection $\pole\mapsto-\bar\pole$ of both poles, and multiplication of both masses by the same positive number; it also does
+not depend on how the two poles are labelled. If $\pole_1=\pole_2$, then $S$ is a single pole and
+Corollary~\ref{cor:one-pole} applies. Otherwise label the poles so that $\pole_1$ is the shallower one
+($\operatorname{Im}\pole_1\ge\operatorname{Im}\pole_2$), translate so that $\operatorname{Re}\pole_1=0$, reflect if necessary so that
+$\operatorname{Re}\pole_2\ge\operatorname{Re}\pole_1$, dilate so that $|\pole_1-\pole_2|=1$, and scale the masses so that $a_1+a_2=1$.
+The result is
+\begin{equation}\label{eq:normal}
+  S_{s,\gamma,u}(z)=-\frac{a}{z+iu}-\frac{b}{z+iu-e^{-i\gamma}},\qquad
+  a=\frac1{1+e^{s}},\quad b=\frac{e^{s}}{1+e^{s}},
+\end{equation}
+with $s=\log(b/a)\in\R$ (the logarithm of the mass ratio), $\gamma\in[0,\pi/2]$ (the angle of the segment from the shallower to
+the deeper pole, measured downward from the horizontal) and $u>0$ (the depth of the shallower pole). The value $\gamma=0$
+means equal depths and $\gamma=\pi/2$ means one pole straight below the other. We write $\marg(s,\gamma,u)$ for the margin of
+\eqref{eq:normal}, and $\mu=\min(a,b)$ ($=\min(\mu_1,\mu_2)$ in the notation of Lemma~\ref{lem:cluster}).
+
+Lemma~\ref{lem:smallmass} covers $|s|\ge12\log2$, and $12\log2=8.317\ldots<25/3$. What remains is the compact set of $(s,\gamma)$
+with $|s|\le25/3$ and $\gamma\in[0,\pi/2]$, at all depths $u>0$. Lemma~\ref{lem:cluster} gives a lower bound for the margin
+that tends to $\done-\kz$ as $u\to\infty$ (Lemma~\ref{lem:anchor} below), because the mass centre of \eqref{eq:normal} has depth $u+b\sin\gamma\ge u$
+while the separation is $1$. Every finite depth $u>0$ is then reached by integrating the flux in $u$.
+
+\subsection{The flux identity}
+Increasing $u$ moves both poles down by the same amount: $S_{s,\gamma,u+t}(z)=S_{s,\gamma,u}(z+it)$. The derivative of the
+margin along this motion is a boundary integral.
+
+\begin{lemma}[Depth flux]\label{lem:flux}
+For fixed $(s,\gamma)$ the function $u\mapsto\marg(s,\gamma,u)$ is continuously differentiable on $(0,\infty)$, and
+\[
+  \frac{\partial\marg}{\partial u}(s,\gamma,u)=\flux(s,\gamma,u):=\int_{\R}\Bigl(|v_{S}(x)|^2-\kz\,|S(x)|^2\Bigr)\frac{dx}{\pi},
+  \qquad S=S_{s,\gamma,u}.
+\]
+Consequently $\marg(s,\gamma,u')=\marg(s,\gamma,u'')-\int_{u'}^{u''}\flux(s,\gamma,u)\,du$ for $0<u'<u''$.
+\end{lemma}
+
+The proof (Appendix~\ref{app:flux}) differentiates the Dirichlet Green function of the moving half-plane
+$\Omega_t=\{\operatorname{Im}Z>t\}$ in the coordinate $Z=z+it$; the derivative of the Green kernel factors through the Poisson
+kernel, and this turns the derivative of the (divergent) energy into the boundary integral above.
+
+\begin{remark}\label{rem:onepole}
+The proof of Lemma~\ref{lem:flux} applies unchanged to every Pick sum. For a single pole the deficit does not depend on the depth (Lemma~\ref{lem:deficit}), so its flux is $0$:
+$\int_\R\bigl(|v_S|^2-\kz|S|^2\bigr)\,dx=0$.
+\end{remark}
+
+The boundary values $v_S(x)$ have a closed form in elementary functions. For a two-pole Pick function $S$, let
+$z_0=(a_1\pole_2+a_2\pole_1)/\mass$ be its zero, which lies in the lower half-plane. Then $v_S$ is a finite linear combination, with constant coefficients, of the terms
+\[
+  \mathcal T_{\pole,c}(z)=\frac{\overline{\operatorname{Log}(z-c)}-\overline{\operatorname{Log}(\bar\pole-c)}}{z-\pole}
+               -\frac{\operatorname{Log}(z-\pole)-\operatorname{Log}(\bar c-\pole)}{z-\bar c},
+\]
+with $\pole$ a pole of $S$ and $c$ the zero or a pole of $S$; the exact formula and its proof are in
+Lemma~\ref{lem:ratlog} (Appendix~\ref{app:flux}).
+
+\subsection{The anchor at large depth}
+\begin{lemma}[Anchor]\label{lem:anchor}
+Fix $(s,\gamma)$ with $\gamma\in[0,\pi/2]$, and let $u>0$. If $\int_u^\infty\flux(s,\gamma,u')\,du'$ converges, then
+$\marg(s,\gamma,u)\ge(\done-\kz)-\int_u^\infty\flux(s,\gamma,u')\,du'$.
+\end{lemma}
+
+\begin{proof}
+At depth $T\ge4$ the mass centre has depth $u_c=T+b\sin\gamma\ge T$ and the separation is $d=1\le u_c/4$, and
+$u_c(u_c-1)\ge T(T-1)$. So Lemma~\ref{lem:cluster}, with $\mu_1\mu_2\le\frac14$ and $\mass=1$, gives
+$\marg(s,\gamma,T)\ge(\done-\kz)-4.05\,T^{-2}/(1-T^{-1})$. By Lemma~\ref{lem:flux},
+$\marg(s,\gamma,u)=\marg(s,\gamma,T)-\int_u^T\flux(s,\gamma,u')\,du'$; let $T\to\infty$.
+\end{proof}
+
+\subsection{Small depth}
+As $u\to0^+$ the shallower pole approaches the real axis, and the lemma below bounds $|\flux|$ by $O(1+\log(1/u))$.
+Section~\ref{sec:computer} needs only an upper bound on the integral of $\flux$ near $0$, uniform over a box of parameters.
+
+\begin{lemma}[Small depth]\label{lem:prefix}
+For every $s\in\R$, every $\gamma\in[0,\pi/2]$ and $0<u\le1/4$,
+\[
+  |\flux(s,\gamma,u)|\le2^{34}\mu^{-2}\bigl(1+\log(1/u)\bigr),\qquad \mu=\min(a,b).
+\]
+Hence for $0<u\le u_0\le1/4$, $\int_u^{u_0}|\flux|\,du'\le\beta(u_0):=2^{34}\mu^{-2}u_0\bigl(2+\log(1/u_0)\bigr)$.
+\end{lemma}
+
+The proof, in Appendix~\ref{app:prefix}, splits the source of the Green problem into a real part and an imaginary part and
+bounds the boundary trace of each near the two feet (the real points $\operatorname{Re}\pole_1$ and $\operatorname{Re}\pole_2$
+directly above the poles). For $\sin\gamma>0$, Lemma~\ref{lem:mixededge} gives a number $c_{\log}=c_{\log}(s,\gamma)$, with
+$|c_{\log}|\le64/\sin^4\gamma$, such that $|\flux-c_{\log}\log(1/u)|\le4096/(a^2\sin^8\gamma)$ for $0<u\le\frac14$.
+
+\input{sec6_computer}
+
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:proof}
+By Proposition~\ref{prop:slope} it suffices to prove Theorem~\ref{thm:deficit}: $\marg(S)>0$ for every two-pole Pick
+function $S$. Let $S$ be one, with masses $a_1,a_2$.
+\begin{enumerate}[label=(\roman*)]
+\item If the two poles coincide, $S$ is a single pole and $\marg(S)=\done-\kz>0$ by Corollary~\ref{cor:one-pole}.
+\item If $\min(a_1,a_2)\le2^{-12}\max(a_1,a_2)$, then $\marg(S)>0$ by Lemma~\ref{lem:smallmass}.
+\item Otherwise, by Section~\ref{sec:flux}, $\marg(S)=\marg(s,\gamma,u)$ for some $|s|<12\log2<25/3$,
+  $\gamma\in[0,\pi/2]$ and $u>0$. The point $(s,\gamma)$ lies in some box $B$ of the cover of Section~\ref{sec:computer}, and
+  Proposition~\ref{prop:certificate} gives $\marg(s,\gamma,u)>0$ for every $u\ge u_B$. For $0<u<u_B$, Lemma~\ref{lem:flux} gives
+  \[
+    \marg(s,\gamma,u)=\marg(s,\gamma,u_B)-\int_u^{u_B}\flux(s,\gamma,u')\,du'\ \ge\ \bB-\beta_B>0,
+  \]
+  where $\bB$ is the certified lower bound at $u_B$ and $\beta_B$ the bound of Lemma~\ref{lem:prefix} (or of
+  Lemma~\ref{lem:mixededge}) on the box.
+\end{enumerate}
+In every case $\marg(S)>0$. \qed
+
+\section{Discussion}\label{sec:open}
+Theorem~\ref{thm:main} proves $\slope(S)<0$ and hence $\Kq(S^{1+\varepsilon})<\pi^2/12$ for small $\varepsilon>0$ for every
+two-pole Pick function $S$, ruling out this two-pole family as a near-$p=2$ counterexample to Liu's conjecture while leaving
+the known $L^p$ bounds on $\norm{\Bp}_{L^p\to L^p}$ unchanged. Going past this two-pole test raises wider questions about larger pole counts, the quotient $\Kq$ on general test functions, and Liu's conjecture itself.
+
+\paragraph{Many poles.} The closest proved result is Theorem~\ref{thm:deficit} for two poles; the next unknown is the same
+positivity $\marg(S)>0$ for Pick sums with $n\ge3$ poles. Lemmas~\ref{lem:cluster} and~\ref{lem:smallmass} are proved for two
+poles, and after normalisation an $n$-pole Pick sum has $3n-3$ real parameters, so a computer cover of the kind used here
+grows quickly with $n$.
+
+\paragraph{The quotient $\Kq$.} Even the many-pole statement would give only the first-order behaviour of $\Kq$ along
+critical families of Pick sums. Proposition~\ref{prop:liu-K} makes $\Kq(F)\le\kz$ a necessary consequence of Liu's conjecture
+for every $F$ satisfying its hypotheses; powers of Pick sums form a restricted class, and the inequality for general $F$
+remains open.
+
+\paragraph{Liu's conjecture.} Proposition~\ref{prop:liu-K} goes in one direction only: Liu's conjecture near $p=2$ implies
+$\Kq\le\kz$. It is open whether $\Kq(F)\le\kz$ for all $F$ as in Proposition~\ref{prop:liu-K} implies
+$\norm{\Bp}_{L^p\to L^p}^{\,p}\le1+\kz(p-2)^2+o((p-2)^2)$, and the results of this note give no information on $\norm{\Bp}_{L^p\to L^p}$
+for any fixed $p\ne2$.
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, steered by the author in a continuous critical dialogue, variously with Google's Gemini, Anthropic's Claude and OpenAI's ChatGPT. The author takes full responsibility for the paper.
+
+\section*{Code and data}
+The program of Section~\ref{sec:computer}, the list of all boxes, the certificate log of every box, and the Lean~4 files are in the repository named below. Repository:\newline
+\url{https://github.com/david44hello/paper_liu-2018-conjecture-two-pole-test/tree/v2.05}
+
+\begin{thebibliography}{99}\small\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\bibitem{Dostanic} M.~R.~Dostani\'c, Two sided norm estimate of the Bergman projection on $L^p$ spaces,
+  \emph{Czechoslovak Math. J.} \textbf{58(133)} (2008), no.~2, 569--575,
+  \href{https://doi.org/10.1007/s10587-008-0036-5}{doi:10.1007/s10587-008-0036-5}
+\bibitem{HV} B.~Hollenbeck and I.~E.~Verbitsky, Best constants for the Riesz projection,
+  \emph{J. Funct. Anal.} \textbf{175} (2000), no.~2, 370--392,
+  \href{https://doi.org/10.1006/jfan.2000.3616}{doi:10.1006/jfan.2000.3616}
+\bibitem{Ibrahimoglu} B.~A.~Ibrahimoglu, Lebesgue functions and Lebesgue constants in polynomial interpolation,
+  \emph{J. Inequal. Appl.} \textbf{2016} (2016), paper no.~93, \href{https://doi.org/10.1186/s13660-016-1030-3}{doi:10.1186/s13660-016-1030-3}
+\bibitem{Arb} F.~Johansson, Arb: efficient arbitrary-precision midpoint-radius interval arithmetic, \emph{IEEE Trans.
+  Comput.} \textbf{66} (2017), no.~8, 1281--1292, \href{https://doi.org/10.1109/TC.2017.2690633}{doi:10.1109/TC.2017.2690633}
+\bibitem{ArbInt} F.~Johansson, Numerical integration in arbitrary-precision ball arithmetic, in: \emph{Mathematical
+  Software -- ICMS 2018}, Lecture Notes in Comput. Sci., Springer, 2018, pp.~255--263,
+  \href{https://doi.org/10.1007/978-3-319-96418-8_30}{doi:10.1007/978-3-319-96418-8\_30}
+\bibitem{pyflint} F.~Johansson, O.~Benjamin, and contributors, python-flint: Python bindings for FLINT and Arb, version 0.9.0
+  (software), 2026, \href{https://github.com/flintlib/python-flint}{https://github.com/flintlib/python-flint}
+\bibitem{Liu2015} C.~Liu, Sharp Forelli--Rudin estimates and the norm of the Bergman projection, \emph{J. Funct. Anal.}
+  \textbf{268} (2015), no.~2, 255--277, \href{https://doi.org/10.1016/j.jfa.2014.09.027}{doi:10.1016/j.jfa.2014.09.027}
+\bibitem{Liu2018} C.~Liu, Norm estimates for the Bergman and Cauchy--Szeg\H{o} projections over the Siegel upper half-space,
+  \emph{Constr. Approx.} \textbf{48} (2018), no.~3, 385--413, \href{https://doi.org/10.1007/s00365-017-9390-6}{doi:10.1007/s00365-017-9390-6}
+\bibitem{LPZ} C.~Liu, A.~Per\"al\"a, and L.~Zhou, Two-sided norm estimates for Bergman-type projections with an
+  asymptotically sharp lower bound, \emph{Rev. Mat. Iberoam.} \textbf{34} (2018), no.~4, 1427--1441,
+  \href{https://doi.org/10.4171/rmi/1031}{doi:10.4171/rmi/1031}
+\bibitem{Trefethen} L.~N.~Trefethen, \emph{Approximation Theory and Approximation Practice}, extended edition, SIAM,
+  Philadelphia, 2019, \href{https://doi.org/10.1137/1.9781611975949}{doi:10.1137/1.9781611975949}
+\end{thebibliography}
+
+\appendix
+\section{Single-pole constants}\label{app:single}
+We use the unit disc $\mathbb{D}=\{|w|<1\}$, which we also give the normalised area
+measure $dA=dx\,dy/\pi$ (so $\mathbb{D}$ has measure $1$ and $\norm{w^n}^2_{L^2(\mathbb{D})}=1/(n+1)$). For a power
+series in $w$ we write $[w^m]$ for its coefficient of $w^m$.
+
+\subsection{The Cayley transform}
+Let $\kappa(w)=i(1+w)/(1-w)$, which maps $\mathbb{D}$ onto $\U$, with inverse $w=(z-i)/(z+i)$. Then
+\begin{equation}\label{eq:cayley}
+  \kappa(w)+i=\frac{2i}{1-w},\qquad \kappa(w)-i=\frac{2iw}{1-w},\qquad \kappa'(w)=\frac{2i}{(1-w)^2}.
+\end{equation}
+For a function $F$ on $\U$ put $(\kappa^*F)(w)=F(\kappa(w))\,\kappa'(w)$. Since $|\kappa'|^2$ is the Jacobian of $\kappa$, we have
+$\int_{\U}F\,\overline{\tilde F}\,dA=\int_{\mathbb{D}}\kappa^*F\,\overline{\kappa^*\tilde F}\,dA$ whenever $F\overline{\tilde F}$ is integrable. So $\kappa^*$ is a unitary map of
+$L^2(\U)$ onto $L^2(\mathbb{D})$. It maps $A^2(\U)$ onto the Bergman space $A^2(\mathbb{D})$, because $\kappa'$ has no zeros. Hence
+$\kappa^*\Bp=\Bp_{\mathbb{D}}\kappa^*$, where $\Bp_{\mathbb{D}}$ is the Bergman projection of $\mathbb{D}$.
+
+Let $\ell(w)=\operatorname{Log}(1-w)=-\sum_{j\ge1}w^j/j$, analytic on $\mathbb{D}$. Since $\operatorname{Re}(1-w)>0$ for $w\in\mathbb{D}$,
+we have $\arg(1-w)\in(-\pi/2,\pi/2)$, and \eqref{eq:cayley} gives, with principal logarithms,
+\begin{equation}\label{eq:log-cayley}
+  \operatorname{Log}\bigl(\kappa(w)+i\bigr)=\operatorname{Log}(2i)-\ell(w).
+\end{equation}
+On $\mathbb{D}$ the monomials are orthogonal, and for $n\ge j\ge0$ the projection of $w^n\bar w^j$ is
+\begin{equation}\label{eq:proj-monomial}
+  \Bp_{\mathbb{D}}\bigl(w^n\bar w^j\bigr)=\frac{n-j+1}{n+1}\,w^{n-j},
+\end{equation}
+while $\Bp_{\mathbb{D}}(w^n\bar w^j)=0$ for $n<j$. Indeed $\langle w^n\bar w^j,w^m\rangle=\delta_{n,j+m}/(n+1)$ and
+$\norm{w^m}^2=1/(m+1)$.
+
+The next lemma identifies the function $v_S$ in Lemmas~\ref{lem:one-pole-witness} and~\ref{lem:ratlog}.
+
+\begin{lemma}\label{lem:uniq}
+For $m\ge0$ let $g_m(z)=(z-i)^m(z+i)^{-m-3}$. Let $V$ be analytic on $\U$ and continuous on $\overline{\U}$, with
+$V(z)=O\bigl((1+\log|z|)/|z|\bigr)$ as $|z|\to\infty$. If $\int_{\U}V\,\bar g_m\,dA=0$ for every $m\ge0$, then $V=0$.
+\end{lemma}
+
+\begin{proof}
+By \eqref{eq:cayley}, $|\kappa(w)|\ge c\,|1-w|^{-1}$ near $w=1$. It follows that $|\kappa^*V(w)|\le C\bigl(1+\log(1/|1-w|)\bigr)|1-w|^{-1}$
+there, while $\kappa^*V$ is bounded on the rest of $\mathbb{D}$. Thus $\kappa^*V$ is analytic and integrable on $\mathbb{D}$. Write $\kappa^*V=\sum_nt_nw^n$.
+Integrating over $\{|w|<r\}$ and letting $r\to1$ (dominated convergence) gives $\langle\kappa^*V,w^m\rangle=t_m/(m+1)$. Since
+$\kappa^*g_m=-\tfrac14(1-w)w^m$ and $\int_\U V\bar g_m\,dA=\int_{\mathbb{D}}\kappa^*V\,\overline{\kappa^*g_m}\,dA$,
+the hypothesis says $t_m/(m+1)=t_{m+1}/(m+2)$ for every $m$. So $t_m=(m+1)t_0$ and $\kappa^*V=t_0(1-w)^{-2}$. This is compatible
+with the bound on $\kappa^*V$ near $w=1$ only if $t_0=0$. Thus $\kappa^*V=0$, and $V=0$.
+\end{proof}
+
+\subsection{The quotient for one pole}
+We write $\psi=\Gamma'/\Gamma$ and $\psi_1=\psi'$, and use the Pochhammer symbol $(x)_n=x(x+1)\cdots(x+n-1)$.
+
+\begin{lemma}\label{lem:cap}
+For $1<\alpha<2$ let $F_\alpha(z)=(z+i)^{-\alpha}=\exp\bigl(-\alpha\operatorname{Log}(z+i)\bigr)$ on $\U$. Then
+\begin{equation}\label{eq:cap-exact}
+  \Kq(F_\alpha)=\frac{\alpha^2}{4}\Bigl[2\psi_1(\alpha)-\frac{\Sigma_\alpha}{N_\alpha}\Bigr],\qquad
+  N_\alpha=\frac{\Gamma(2\alpha-2)}{\Gamma(\alpha)^2},\qquad
+  \Sigma_\alpha=\sum_{n\ge0}\Bigl(\frac{(2-\alpha)_n}{n!}\Bigr)^2\frac{\psi_1(n+2)}{n+1}.
+\end{equation}
+As $\varepsilon\to0^+$,
+\[
+  \Kq\bigl((z+i)^{-1-\varepsilon}\bigr)=\kz+\Bigl(\frac{\pi^2}{6}-\frac32\zeta(3)\Bigr)\varepsilon+O(\varepsilon^2),
+  \qquad \frac{\pi^2}{6}-\frac32\zeta(3)=-0.1581512\ldots<0 .
+\]
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1: transfer to the disc.} Put $\tau=2-\alpha\in(0,1)$ and $e_\tau(w)=(1-w)^{-\tau}=\exp(-\tau\ell(w))$. By
+\eqref{eq:log-cayley}, $F_\alpha(\kappa(w))=(2i)^{-\alpha}\exp(\alpha\ell(w))$. We obtain $\kappa^*F_\alpha=2i(2i)^{-\alpha}e_\tau$ and
+$\log|F_\alpha(\kappa(w))|=\alpha\operatorname{Re}\ell(w)-\alpha\log2$. Therefore
+\[
+  \kappa^*\bigl(F_\alpha\log|F_\alpha|\bigr)=2i(2i)^{-\alpha}\Bigl(\frac\alpha2\,e_\tau\ell+\frac\alpha2\,e_\tau\bar\ell-\alpha\log2\;e_\tau\Bigr).
+\]
+The functions $e_\tau$ and $e_\tau\ell$ are analytic and, since $|e_\tau|^2=|1-w|^{-2\tau}$ with $2\tau<2$, they lie in
+$A^2(\mathbb{D})$, and $e_\tau\bar\ell\in L^2(\mathbb{D})$. Since $\kappa^*$ is unitary and $\kappa^*\Bp=\Bp_{\mathbb{D}}\kappa^*$,
+\begin{equation}\label{eq:cap-disc}
+  \Kq(F_\alpha)=\frac{\alpha^2}{4}\,\frac{\norm{(I-\Bp_{\mathbb{D}})(\bar\ell e_\tau)}^2}{\norm{e_\tau}^2}.
+\end{equation}
+
+\emph{Step 2: the projection.} Write $e_\tau=\sum_{n\ge0}c_nw^n$ with $c_n=(\tau)_n/n!>0$. By \eqref{eq:proj-monomial},
+$\Bp_{\mathbb{D}}(\bar\ell e_\tau)=\sum_mb_mw^m$ with
+\[
+  b_m=(m+1)\langle\bar\ell e_\tau,w^m\rangle=-(m+1)\sum_{j\ge1}\frac{c_{m+j}}{j\,(m+j+1)} .
+\]
+(Integrate over $\{|w|<r\}$, where the double series converges absolutely, and let $r\to1$: the series side converges
+monotonically, since all its terms have the same sign, and the integral side by dominated convergence.) Euler's integral
+gives $c_n/(n+1)=\Gamma(n+\tau)/(\Gamma(\tau)\Gamma(n+2))=\int_0^1t^{n+\tau-1}(1-t)^{1-\tau}\,dt\,/\,(\Gamma(\tau)\Gamma(2-\tau))$.
+Inserting this, summing $\sum_{j\ge1}t^j/j=-\log(1-t)$ under the integral (all terms positive), and using
+$\int_0^1t^{x-1}(1-t)^{y-1}\log(1-t)\,dt=B(x,y)\bigl(\psi(y)-\psi(x+y)\bigr)$ with $x=m+\tau$, $y=2-\tau$, we get
+\begin{equation}\label{eq:kappa-m}
+  b_m=c_m\bigl(\psi(2-\tau)-\psi(m+2)\bigr).
+\end{equation}
+
+\emph{Step 3: the norms.} By Gauss's summation theorem, for $c>2\tau$,
+\begin{equation}\label{eq:gauss-Z}
+  Z(c):=\sum_{n\ge0}\frac{(\tau)_n^2}{(c)_n\,n!}=\frac{\Gamma(c)\Gamma(c-2\tau)}{\Gamma(c-\tau)^2}.
+\end{equation}
+Since $(2)_n=(n+1)!$, the $n$-th term of $Z(2)$ is $c_n^2/(n+1)$. Summing over $n$, we get $\norm{e_\tau}^2=Z(2)=\Gamma(2-2\tau)/\Gamma(2-\tau)^2=N_\alpha$.
+The numbers $c_n^2/((n+1)N_\alpha)$, $n\ge0$, form a probability distribution; write $\mathbb{E}$ and $\operatorname{Var}$ for mean and
+variance with respect to it, and put $X_n=\psi(n+2)$, $x_1=\psi(2-\tau)$, $x_2=\psi(2-2\tau)$. By \eqref{eq:kappa-m},
+\[
+  \frac{\norm{\Bp_{\mathbb{D}}(\bar\ell e_\tau)}^2}{N_\alpha}=\sum_m\frac{b_m^2}{(m+1)N_\alpha}=\mathbb{E}\bigl[(x_1-X)^2\bigr]
+  =(x_1-\mathbb{E}X)^2+\operatorname{Var}X .
+\]
+The logarithmic derivative in $c$ of the $n$-th term of $Z(c)$ is $\psi(c)-\psi(c+n)$. Differentiating $\log Z$ once and
+twice termwise (allowed since, on compact subsets of $c>2\tau$, the terms and their $c$-derivatives are
+$O(n^{2\tau-c-1}\log^2(n+2))$), and
+comparing with the derivatives of the right side of \eqref{eq:gauss-Z}, at $c=2$:
+\[
+  \mathbb{E}X=2x_1-x_2,\qquad
+  \operatorname{Var}X=\psi_1(2-2\tau)-2\psi_1(2-\tau)+\mathbb{E}\bigl[\psi_1(n+2)\bigr].
+\]
+(For the second, $(\log Z)''=\psi_1(c)-\mathbb{E}_c[\psi_1(c+n)]+\operatorname{Var}_c[\psi(c+n)]$ for the weights of $Z(c)$.)
+Next, for real $\tau_1,\tau_2$ with $\tau_1+\tau_2<2$, expanding both factors in powers of $w$ and $\bar w$ and using Gauss's theorem again,
+\[
+  J(\tau_1,\tau_2):=\int_{\mathbb{D}}(1-w)^{-\tau_1}(1-\bar w)^{-\tau_2}\,dA=\sum_{n\ge0}\frac{(\tau_1)_n(\tau_2)_n}{n!\,(n+1)!}=\frac{\Gamma(2-\tau_1-\tau_2)}{\Gamma(2-\tau_1)\Gamma(2-\tau_2)} .
+\]
+Since $\partial_{\tau_1}(1-w)^{-\tau_1}=-(1-w)^{-\tau_1}\ell$ and $\partial_{\tau_2}(1-\bar w)^{-\tau_2}=-(1-\bar w)^{-\tau_2}\bar\ell$, and the
+differentiated integrands are dominated near $(\tau_1,\tau_2)=(\tau,\tau)$ by an integrable multiple of
+$|1-w|^{-2\tau'}\bigl(1+\log^2|1-w|\bigr)$ for any fixed $\tau'\in(\tau,1)$, we get $\norm{\bar\ell e_\tau}^2=\partial_{\tau_1}\partial_{\tau_2}J(\tau,\tau)$. Differentiating the gamma quotient,
+\[
+  \frac{\norm{\bar\ell e_\tau}^2}{N_\alpha}=\psi_1(2-2\tau)+(x_2-x_1)^2 .
+\]
+By Pythagoras, and since $(x_1-\mathbb{E}X)^2=(x_2-x_1)^2$,
+\[
+  \frac{\norm{(I-\Bp_{\mathbb{D}})(\bar\ell e_\tau)}^2}{N_\alpha}=\psi_1(2-2\tau)-\operatorname{Var}X
+  =2\psi_1(2-\tau)-\mathbb{E}\bigl[\psi_1(n+2)\bigr]=2\psi_1(\alpha)-\frac{\Sigma_\alpha}{N_\alpha}.
+\]
+With \eqref{eq:cap-disc} this is \eqref{eq:cap-exact}.
+
+\emph{Step 4: the expansion at $\alpha=1+\varepsilon$.} Now $\tau=1-\varepsilon$, and
+$N_\alpha=\Gamma(2\varepsilon)/\Gamma(1+\varepsilon)^2=(2\varepsilon)^{-1}\Gamma(1+2\varepsilon)/\Gamma(1+\varepsilon)^2=(2\varepsilon)^{-1}(1+O(\varepsilon))$.
+For $0<\varepsilon\le\tfrac12$, that is $\tau\in[\tfrac12,1]$, we have $0<c_n\le1$ and
+$0\le\partial_\tau c_n=c_n\sum_{k<n}(\tau+k)^{-1}\le2+H_n$, so $0\le\partial_\tau(c_n^2)\le2(2+H_n)$, where $H_n$ is the harmonic
+number. Since $\psi_1(n+2)=\sum_{k\ge n+2}k^{-2}\le(n+1)^{-1}$, the series
+$\sum_n(2+H_n)\psi_1(n+2)/(n+1)$ converges, and therefore $\Sigma_\alpha=\Sigma+O(\varepsilon)$ with
+$\Sigma=\sum_{n\ge0}\psi_1(n+2)/(n+1)$. This is an Euler sum:
+\begin{align*}
+  \Sigma&=\sum_{n\ge0}\frac1{n+1}\sum_{k\ge n+2}\frac1{k^2}=\sum_{k\ge2}\frac{H_{k-1}}{k^2}
+  =\frac12\int_0^1\frac{\log^2(1-x)}{x}\,dx\\
+  &=\frac12\int_0^1\frac{\log^2y}{1-y}\,dy=\frac12\sum_{j\ge0}\frac{2}{(j+1)^3}=\zeta(3),
+\end{align*}
+where the third equality uses $\log^2(1-x)=2\sum_{k\ge2}H_{k-1}x^k/k$. Hence $\Sigma_\alpha/N_\alpha=2\zeta(3)\varepsilon+O(\varepsilon^2)$.
+Also $\psi_1(1+\varepsilon)=\sum_{j\ge1}(j+\varepsilon)^{-2}=\zeta(2)-2\zeta(3)\varepsilon+O(\varepsilon^2)$. Inserting both into
+\eqref{eq:cap-exact},
+\[
+  \Kq(F_{1+\varepsilon})=\frac{(1+\varepsilon)^2}{4}\bigl[2\zeta(2)-6\zeta(3)\varepsilon+O(\varepsilon^2)\bigr]
+  =\frac{\zeta(2)}2+\Bigl(\zeta(2)-\frac32\zeta(3)\Bigr)\varepsilon+O(\varepsilon^2),
+\]
+and $\zeta(2)/2=\pi^2/12=\kz$. The coefficient is negative: $\zeta(2)<\sum_{n\le5}n^{-2}+\int_5^\infty x^{-2}dx<\tfrac53$, while
+$\tfrac32\zeta(3)>\tfrac32\bigl(1+\tfrac18\bigr)=\tfrac{27}{16}>\tfrac53$.
+\end{proof}
+
+\subsection{The optimal witness of one pole}
+
+\begin{lemma}\label{lem:one-pole-witness}
+Let $S(z)=-a/(z-\pole_0)$ with $a>0$ and $\pole_0=x_0-iy_0$, $y_0>0$. Let $\omega$ be as in \eqref{eq:omega} and $q=\omega-\pi/2$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $q$ is analytic on $\U$, continuous on $\overline{\U}$, and $\sup_{\overline{\U}}|q|=\log2$. In particular, $\omega$ is a witness.
+\item $W^*_S(z)=\omega\bigl((z-x_0)/y_0\bigr)$.
+\item On $\overline{\U}$, $\bigl|\Arg S-W^*_S\bigr|\le\pi/2+\log2<2.264$. In particular, $|\operatorname{Re}(\Arg S-W^*_S)|<2.264$.
+\item On $\overline{\U}$, $\bigl|\kz-|\Arg S-W^*_S|^2\bigr|<4.304$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) For $z\in\overline{\U}$ and $0\le t\le1$, the number $2i+t(z-i)$ has imaginary part
+$2+t(\operatorname{Im}z-1)\ge2-t>0$. So the path $t\mapsto2i+t(z-i)$ stays in $\U$, where $\operatorname{Log}$ is
+analytic, and
+\[
+  q(z)=\frac{\operatorname{Log}(z+i)-\operatorname{Log}(2i)}{z-i}=\int_0^1\frac{dt}{2i+t(z-i)} .
+\]
+The integral is analytic in $z\in\U$ and continuous on $\overline{\U}$ (this also shows that $z=i$ is removable, with
+$q(i)=-i/2$), and $|q(z)|\le\int_0^1dt/(2-t)=\log2$. At $z=0$ the integrand is $-i/(2-t)$. Thus
+$|q(0)|=\log2$. Finally, since $q(z)=O\bigl((1+\log|z|)/|z|\bigr)$, the function $\omega=\pi/2+q$ is a witness.
+
+(b) \emph{Reduction.} Put $\hat z=(z-x_0)/y_0$ and $S_1(\hat z)=-1/(\hat z+i)$. Then $S(z)=(a/y_0)\,S_1(\hat z)$ with
+$a/y_0>0$. It follows that $\Arg S(z)=\Arg S_1(\hat z)$, $f_S(z)=(a/y_0)f_{S_1}(\hat z)$ and $\rho_S(z)=(a/y_0^2)\rho_{S_1}(\hat z)$.
+The function $z\mapsto a\,U_{S_1}(\hat z)$ is bounded, vanishes on $\R$ and has $-\Delta=2\rho_S$. It is therefore $U_S$.
+Consequently $v_S(z)=(a/y_0)v_{S_1}(\hat z)$ and $W^*_S(z)=W^*_{S_1}(\hat z)$. It suffices to show $W^*_{S_1}=\omega$, that is, the
+case $S(z)=-1/(z+i)$.
+
+\emph{The pairing on the disc.} Let $S(z)=-1/(z+i)$ and $v_\omega=S(\Arg S-\omega)$. By \eqref{eq:log-cayley},
+$\Arg S(\kappa(w))=\pi-\arg(\kappa(w)+i)=\pi/2+\operatorname{Im}\ell(w)$, and by \eqref{eq:cayley},
+$\omega(\kappa(w))=\pi/2-\ell(w)(1-w)/(2iw)$. Since $S(\kappa(w))\kappa'(w)=-1/(1-w)$,
+\[
+  \kappa^*v_\omega=-\frac{\Arg S\circ\kappa-\omega\circ\kappa}{1-w}
+  =\frac i2\Bigl(\frac{\ell}{1-w}+\frac{\ell}{w}\Bigr)-\frac i2\,\frac{\bar\ell}{1-w}.
+\]
+By (a), $|\kappa^*v_\omega|\le(\pi/2+\log2)\,|1-w|^{-1}$. Since $|1-w|^{-1}$ is integrable on $\mathbb{D}$, the pairings
+$\langle\kappa^*v_\omega,w^m\rangle=\int_{\mathbb{D}}\kappa^*v_\omega\,\bar w^m\,dA$ exist. The first bracket is analytic, with
+$[w^m]\,\ell/(1-w)=-H_m$ and $[w^m]\,\ell/w=-1/(m+1)$, and its pairing with $w^m$ is therefore $-H_{m+1}/(m+1)$ (integrate over
+$\{|w|<r\}$ and let $r\to1$). For the second, $\bar\ell/(1-w)=-\sum_{j\ge1}\sum_{n\ge0}w^n\bar w^j/j$, and, as in Step 2 of the
+proof of Lemma~\ref{lem:cap},
+\[
+  \Bigl\langle\frac{\bar\ell}{1-w},w^m\Bigr\rangle=-\sum_{j\ge1}\frac1{j\,(m+j+1)}=-\frac{H_{m+1}}{m+1}.
+\]
+Hence $\langle\kappa^*v_\omega,w^m\rangle=\tfrac i2\bigl(-\tfrac{H_{m+1}}{m+1}\bigr)-\tfrac i2\bigl(-\tfrac{H_{m+1}}{m+1}\bigr)=0$ for every
+$m\ge0$.
+
+\emph{Uniqueness.} Put $V=v_\omega-v_S=S(W^*_S-\omega)$. It is analytic on $\U$ (both terms have
+$\bar\partial=\rho_S$), continuous on $\overline{\U}$, and $O(1/r)$ by (a) and Lemma~\ref{lem:far}. Since the functions $g_m$ of
+Lemma~\ref{lem:uniq} are analytic near $\overline{\U}$ and $O(r^{-3})$, Lemma~\ref{lem:orth} gives $\int_{\U}v_S\,\bar g_m\,dA=0$. Also, since $\kappa^*g_m=-\tfrac14(1-w)w^m$,
+$\int_{\U}v_\omega\,\bar g_m\,dA=-\tfrac14\bigl(\langle\kappa^*v_\omega,w^m\rangle-\langle\kappa^*v_\omega,w^{m+1}\rangle\bigr)=0$. So $V=0$ by
+Lemma~\ref{lem:uniq}, that is, $W^*_S=\omega$.
+
+(c) By (b), at each point $\Arg S-W^*_S=(\Arg S-\pi/2)-q$ (with $q$ taken at $(z-x_0)/y_0$), where
+$\Arg S-\pi/2\in(-\pi/2,\pi/2)$ and $|q|\le\log2$ by (a). So $|\Arg S-W^*_S|\le\pi/2+\log2=2.26394\ldots$.
+
+(d) By (c), $0\le|\Arg S-W^*_S|^2\le(\pi/2+\log2)^2=5.12544\ldots$. Therefore
+$\kz-|\Arg S-W^*_S|^2\in[\kz-5.12545,\kz]=[-4.30299,0.82247]$, and its absolute value is below $4.304$.
+\end{proof}
+\section{Proofs of Propositions~\ref{prop:liu-K} and~\ref{prop:slope}}\label{app:slope}
+
+\subsection{Proof of Proposition~\ref{prop:liu-K}}
+We may assume $\eta_0\le1$ (the Taylor bound below uses $1\le p\le3$). The exponent $5$ is what the error terms in \eqref{eq:N-M} need. Let $p=2+\delta$ with $0<|\delta|\le\eta_0$. Since $|G|\le C|F|(1+L)$, $G\in L^p$. On $L^p$, $\Bp$ is the integral operator with the Bergman
+kernel, which is bounded on $L^p$~\cite[Theorem~1]{Liu2018}. For $f\in L^2$ and $z\in\U$ the kernel is square-integrable in
+the other variable, so the integral converges absolutely and is the inner product of $f$ with the reproducing kernel at $z$,
+that is, the orthogonal projection of $f$ at $z$. Hence the two operators agree on $L^2\cap L^p$, and $\Bp F=F$, $\Bp G=0$. So
+$F=\Bp(F-\delta G)$, and therefore $\norm{\Bp}_{L^p\to L^p}^{\,p}\ge\norm{F}_p^p/\norm{F-\delta G}_p^p$, where $\norm{\cdot}_p$
+is the norm of $L^p(\U,dA)$. We show
+\begin{equation}\label{eq:N-M}
+  \norm{F-\delta G}_p^p-\norm{F}_p^p=-\delta^2\norm{G}^2+o(\delta^2).
+\end{equation}
+Since $\norm{F}_p^p\to\norm{F}^2$ by dominated convergence (note $|F|^p\le|F|^{2-\eta_0}+|F|^{2+\eta_0}$), \eqref{eq:N-M} gives
+$\norm{F}_p^p/\norm{F-\delta G}_p^p=1+\Kq(F)\delta^2+o(\delta^2)$ as $\delta\to0$. If $\norm{\Bp}_{L^{p_n}\to L^{p_n}}\le\lambda_{p_n}$ with $p_n=2+\delta_n$, then by
+\eqref{eq:liu-second} $1+\Kq(F)\delta_n^2+o(\delta_n^2)\le1+\kz\delta_n^2+O(\delta_n^3)$, and $\delta_n\to0$ gives $\Kq(F)\le\kz$. If
+$\Kq(F)>\kz$, the same two expansions give $\norm{F}_p^p/\norm{F-\delta G}_p^p>\lambda_p^{\,p}$, hence $\norm{\Bp}_{L^p\to L^p}>\lambda_p$, for all small $\delta\ne0$.
+
+We have $|G/F|\le C(1+L)$. Let $E_\delta=\{z:\,C|\delta|(1+L)\le\tfrac12\}$. For $|y|\le\tfrac12$ and $1\le p\le3$,
+$|1+y|^p=1+p\operatorname{Re}y+\tfrac p2|y|^2+\tfrac{p(p-2)}2(\operatorname{Re}y)^2+R(y)$ with $|R(y)|\le c|y|^3$ ($c$ absolute). On
+$E_\delta$ we apply this with $y=-\delta G/F$. Off $E_\delta$ we have $1<2C|\delta|(1+L)$, hence
+$\bigl||F-\delta G|^p-|F|^p\bigr|\le|F|^p\bigl((3C|\delta|(1+L))^3+1\bigr)\le C'\delta^2|F|^p(1+L)^5$ there, and
+$\int_{\U\setminus E_\delta}|F|^p(1+L)^5\,dA\to0$ by dominated convergence; so the set $\U\setminus E_\delta$ contributes
+$o(\delta^2)$, and the same bound shows that the integrals below may be taken over all of $\U$ at a cost $o(\delta^2)$. The
+four terms are:
+\begin{enumerate}[label=(\roman*)]
+\item $-p\delta\operatorname{Re}\int|F|^{\delta}\bar FG\,dA$. With $|F|^\delta=1+\delta\log|F|+O\bigl(\delta^2L^2(|F|^{|\delta|}+|F|^{-|\delta|})\bigr)$
+  and $\langle G,F\rangle=0$, $\langle G,F\log|F|\rangle=\langle G,G\rangle$ (because $F\log|F|-G=\Bp(F\log|F|)\in A^2$), this term is
+  $-p\delta^2\norm{G}^2+O(\delta^3)$.
+\item $\tfrac p2\delta^2\int|F|^{\delta}|G|^2\,dA=\delta^2\norm{G}^2+O(\delta^3)$.
+\item $\tfrac{p(p-2)}2\delta^2\int|F|^p(\operatorname{Re}(G/F))^2\,dA=O(\delta^3)$, since $p-2=\delta$.
+\item $\int|F|^p|R(-\delta G/F)|\,dA\le cC^3|\delta|^3\int|F|^p(1+L)^3\,dA=O(\delta^3)$.
+\end{enumerate}
+All error terms are dominated by $(|F|^{2-\eta_0}+|F|^{2+\eta_0})(1+L)^5$. Since $p=2+\delta$, the sum of (i) and (ii) is
+$-\delta^2\norm{G}^2+O(\delta^3)$. This proves \eqref{eq:N-M}. \qed
+
+\subsection{Proof of Proposition~\ref{prop:slope}}
+Fix a Pick sum $S$ of total mass $\mass$, fix $\varepsilon_1\in(0,\tfrac12]$, and write $g=\crit{\varepsilon}=S^{1+\varepsilon}$ for
+$0\le\varepsilon\le\varepsilon_1$. For a smooth source $\rho$ on $\overline{\U}$ with $|\rho|=O(|z|^{-2})$ let $\mathcal C\rho=-2\partial V$, where $V$ is the
+bounded solution of $-\Delta V=2\rho$ with $V=0$ on $\R$; so $\bar\partial\,\mathcal C\rho=\rho$, and $\mathcal C\rho_S=v_S$. Let $\mathcal G$ be the
+Dirichlet Green operator of $-\Delta$ on $\U$ with respect to $dx\,dy$, so that $V=2\mathcal G\rho$.
+
+\begin{lemma}\label{lem:C-proj}
+Let $\rho$ be a smooth source on $\overline{\U}$ with $|\rho|\le C(1+|z|)^{-2-\varepsilon}$ for some $\varepsilon\in(0,1)$. Then
+$\mathcal C\rho$ is continuous on $\overline{\U}$ and $O(|z|^{-1-\varepsilon})$, so $\mathcal C\rho\in L^2$, and $\mathcal C\rho=(I-\Bp)h$ for every
+$h\in L^2$ with $\bar\partial h=\rho$.
+\end{lemma}
+
+\begin{proof}
+As for $U_S$ in Section~\ref{sec:vS}, $V$ is smooth up to $\R$ (boundary Schauder estimates), so $\mathcal C\rho$ is continuous on
+$\overline{\U}$. The Green potential of $|z'|^{-2-\varepsilon}$ is finite (the Green function vanishes to first order at the boundary point $0$, so the
+integrand is $O(|z'|^{-1-\varepsilon})$ near $0$, integrable since $\varepsilon<1$) and homogeneous of degree $-\varepsilon$; it equals $r^{-\varepsilon}\Theta(\theta)$
+with $\Theta(\theta)=\varepsilon^{-2}\bigl(\cos(\varepsilon(\theta-\pi/2))/\cos(\varepsilon\pi/2)-1\bigr)\ge0$, because $\Theta''+\varepsilon^2\Theta=-1$ and
+$\Theta(0)=\Theta(\pi)=0$: the potential vanishes on $\R\setminus\{0\}$, as the Green function does (here $\cos(\varepsilon\pi/2)>0$ needs
+$\varepsilon<1$). Next, $V=2\mathcal G\rho$: the right side is bounded, since $|\rho|\le C|z'|^{-2}$ and the Green potential of $|z'|^{-2}$
+is at most $\pi^2/8$ (Section~\ref{sec:vS}), and it vanishes on $\R$; so it is the bounded solution. Since $|\rho|\le C|z'|^{-2-\varepsilon}$
+and the Green function is positive, $|V|\le2Cr^{-\varepsilon}\Theta(\theta)$, so $V=O(|z|^{-\varepsilon})$, and Lemma~\ref{lem:dirichlet}(a) gives
+$\nabla V=O(|z|^{-1-\varepsilon})$; since $2+2\varepsilon>2$, $\mathcal C\rho\in L^2$. Let
+$F$ be analytic on $\U$, continuous on $\overline{\U}$ and $O(|z|^{-2})$. As in the proof of Lemma~\ref{lem:orth}, $\langle\mathcal C\rho,F\rangle$
+is a boundary integral of $V\bar F$; it vanishes on $\R$, and on the half-circle of radius $R$ it is $O(R^{-1-\varepsilon})$; so
+$\mathcal C\rho\perp F$. The functions $(z+i)^{-n}$, $n\ge2$, are such $F$, and the Cayley transform of Appendix~\ref{app:single} maps
+them to constant multiples of $(1-w)^{n-2}$, whose span is the polynomials, dense in $A^2$ of the disc. So $\mathcal C\rho\perp A^2$.
+Finally $h-\mathcal C\rho$ is in $L^2$ and $\bar\partial(h-\mathcal C\rho)=0$, so it lies in $A^2$, and $\mathcal C\rho=(I-\Bp)h$.
+\end{proof}
+
+For the sources of Lemma~\ref{lem:C-proj}, Green's formula gives $\norm{\mathcal C\rho}^2=4\langle\rho,\mathcal G\rho\rangle$: the line contributes
+nothing because $V=0$ there, the half-circle term is $O(R^{-2\varepsilon})$ by the rates above, and the cross term
+$|2\partial V|^2-|\nabla V|^2$ integrates to a boundary term of the same size (as in Appendix~\ref{app:flux}). The kernel of $\mathcal G$
+is real, so this energy is unchanged when $\rho$ is replaced by $\bar\rho$.
+
+\emph{Step 1: the two sources.} We have $\bar\partial(g\log|g|)=g\,\bar\partial\log|g|=\tfrac12(g/\bar g)\,\overline{g'}$. With $\rho_0=\tfrac12(S/\overline S)\,\overline{S'}$ this
+is
+\[
+  \rho_\varepsilon=(1+\varepsilon)\,S^{\varepsilon}\rho_0 ,
+\]
+and $|\rho_\varepsilon|\le C(1+|z|)^{-2-\varepsilon}$; so for $\varepsilon>0$ Lemma~\ref{lem:C-proj} (with $h=g\log|g|$) gives
+$\Kq(g)=\norm{\mathcal C\rho_\varepsilon}^2/\norm{g}^2$. Replacing $g/\bar g$ by its value $S/\overline S$ at $\varepsilon=0$ gives the source
+$b_\varepsilon=\tfrac12(S/\overline S)\,\overline{g'}=(1+\varepsilon)\,\overline S^{\,\varepsilon}\rho_0$. Note $b_0=\rho_0=-i\rho_S$ by
+\eqref{eq:source}, so $|\mathcal C b_0|=|v_S|$.
+
+\emph{Step 2: freezing costs $O(\varepsilon)$ in the numerator.} Conjugating $\rho_\varepsilon$ preserves its energy and makes its difference from
+$b_\varepsilon$ decay as $|z|^{-4}$, up to the bounded power factor. Put $d_\varepsilon=b_\varepsilon-\overline{\rho_\varepsilon}
+=(1+\varepsilon)\overline S^{\,\varepsilon}(\rho_0-\overline{\rho_0})$. Since $S'/S^2=1/\mass+O(|z|^{-2})$ and
+$\rho_0=\tfrac12|S|^2\,\overline{S'/S^2}$, we get $\rho_0-\overline{\rho_0}=O((1+|z|)^{-4})$ on $\overline{\U}$. The
+Green potential $\mathcal G\tilde\rho$ of a source $\tilde\rho$ with $|\tilde\rho|\le C(1+\log(2+|z|))(1+|z|)^{-4}$ satisfies
+$|\mathcal G\tilde\rho(z)|\le C'\operatorname{Im}z/(1+|z|^2)$
+(split the source into the regions $|z'|<|z|/2$, $|z|/2\le|z'|\le2|z|$ and $|z'|>2|z|$, and use
+$\int_\R\mathcal G(z,X+iY)\,dX=\min(\operatorname{Im}z,Y)$ on horizontal lines). This applies to $d_\varepsilon$ and to
+$\partial_\varepsilon d_\varepsilon=d_\varepsilon\bigl((1+\varepsilon)^{-1}+\log\overline S\bigr)$, uniformly for $0\le\varepsilon\le\varepsilon_1$:
+$S$ is bounded on $\overline{\U}$, and $|\log S|\le C(1+\log(2+|z|))$ there, since $S$ has no zero on $\overline{\U}$ and
+$S\sim-\mass/z$ at infinity. For $\varepsilon>0$, polarization gives
+\[
+  \tfrac14\bigl(\norm{\mathcal Cb_\varepsilon}^2-\norm{\mathcal C\rho_\varepsilon}^2\bigr)
+  =2\operatorname{Re}\langle\overline{\rho_\varepsilon},\mathcal G d_\varepsilon\rangle+\langle d_\varepsilon,\mathcal G d_\varepsilon\rangle .
+\]
+The right-hand side extends to $\varepsilon=0$, although the two energies on the left diverge separately there:
+both integrands, with their $\varepsilon$-derivatives, are dominated by $C(1+\log(2+r))(1+r)^{-3}$, which is integrable. So the
+right side is $C^1$ on $[0,\varepsilon_1]$. At $\varepsilon=0$ it vanishes: writing $\rho_0=\rho'+i\rho''$ with $\rho',\rho''$
+real, and using that $\mathcal G$ maps real functions to real functions, we have $d_0=2i\rho''$, $\mathcal Gd_0=2i\,\mathcal G\rho''$, and
+the two integrands are $2\operatorname{Re}\bigl[(\rho'-i\rho'')\overline{2i\,\mathcal G\rho''}\bigr]=-4\rho''\,\mathcal G\rho''$ and
+$4\rho''\,\mathcal G\rho''$, which cancel pointwise. Hence
+$\norm{\mathcal Cb_\varepsilon}^2-\norm{\mathcal C\rho_\varepsilon}^2=O(\varepsilon)$, and since $\norm{g}^2=\mass^2/(2\varepsilon)+O(1)$,
+\begin{equation}\label{eq:frozen}
+  \Kq(\crit{\varepsilon})=\frac{\norm{\mathcal Cb_\varepsilon}^2}{\norm{\crit{\varepsilon}}^2}+O(\varepsilon^2).
+\end{equation}
+
+\emph{Step 3: the far model.} For $0\le\varepsilon\le\varepsilon_1$ let $y_\varepsilon$ solve $y''+\varepsilon^2y=(1+\varepsilon)e^{i\varepsilon\theta}$ on
+$[0,\pi]$ with $y(0)=y(\pi)=0$, and put
+\[
+  B(\varepsilon)=\frac1\pi\int_0^\pi\bigl|\varepsilon y_\varepsilon+iy_\varepsilon'\bigr|^2d\theta .
+\]
+In the coordinates $z=e^{t+i\theta}$ ($0<\theta<\pi$), and for $g=z^{-1-\varepsilon}$, with $g/\bar g$ replaced by $e^{-2i\theta}$,
+the function $V=e^{-\varepsilon t}y_\varepsilon(\theta)$ solves the transformed problem: here $S=-1/z$, so $S/\overline S=e^{-2i\theta}$ and
+$b_\varepsilon=\tfrac12e^{-2i\theta}\,\overline{g'}=-\tfrac12(1+\varepsilon)r^{-2-\varepsilon}e^{i\varepsilon\theta}$; since
+$\Delta=e^{-2t}(\partial_t^2+\partial_\theta^2)$, the equation $-\Delta V=2b_\varepsilon$ for $V=e^{-\varepsilon t}y(\theta)$ reads
+$y''+\varepsilon^2y=(1+\varepsilon)e^{i\varepsilon\theta}$, and $V=0$ on $\R$ reads $y(0)=y(\pi)=0$. Moreover
+$z\,\mathcal C b=e^{-\varepsilon t}(\varepsilon y_\varepsilon+iy_\varepsilon')$ while $z\,g=e^{-\varepsilon t}e^{-i\varepsilon\theta}$; so on each circle
+the ratio of $\int|\mathcal Cb|^2$ to $\int|g|^2$ is $B(\varepsilon)$. Expanding, $y_\varepsilon=y^{[0]}+\varepsilon y^{[1]}+O(\varepsilon^2)$ with
+$y^{[0]}=\tfrac12\theta(\theta-\pi)$ and $y^{[1]}=\tfrac12\theta(\theta-\pi)+\tfrac i6(\theta^3-\pi^2\theta)$; then
+$|\varepsilon y_\varepsilon+iy_\varepsilon'|^2=({y^{[0]}}')^2(1+2\varepsilon)+O(\varepsilon^2)$ because $\operatorname{Re}{y^{[1]}}'={y^{[0]}}'=\theta-\pi/2$. Therefore
+\begin{equation}\label{eq:B}
+  B(\varepsilon)=\frac1\pi\int_0^\pi\Bigl(\theta-\frac\pi2\Bigr)^2d\theta\,(1+2\varepsilon)+O(\varepsilon^2)=\kz\,(1+2\varepsilon)+O(\varepsilon^2).
+\end{equation}
+
+\emph{Step 4: the frozen numerator.} Let $N(\varepsilon)=\norm{\mathcal Cb_\varepsilon}^2-\kz\norm{\crit\varepsilon}^2$, and split $\U$ into
+$D_R=\U\cap\{|z|<R\}$ ($R\ge2$) and its complement $\Omega_R$, and let $V_\varepsilon$ be the bounded potential with
+$\mathcal Cb_\varepsilon=-2\partial V_\varepsilon$. On $D_R$, as $\varepsilon\to0^+$: $|b_\varepsilon-b_0|\le C\varepsilon(1+\log(2+|z|))(1+|z|)^{-2}$, since
+$S$ is bounded and $|\log S|\le C(1+\log(2+|z|))$ (Step~2), and the Green potential of $(1+\log(2+|z'|))(1+|z'|)^{-2}$ is
+locally bounded. So $V_\varepsilon\to V_0$ uniformly on compact parts of $\overline{\U}$, and the interior and boundary elliptic
+estimates, applied to $V_\varepsilon-V_0$, give uniform convergence of the gradients on $\overline{D_{R'}}$ for every $R'$; also
+$\crit\varepsilon\to S$ uniformly on $\overline{D_R}$. Hence
+$\int_{D_R}(|\mathcal Cb_\varepsilon|^2-\kz|\crit\varepsilon|^2)\,dA\to\int_{D_R}(|v_S|^2-\kz|S|^2)\,dA$.
+
+On $\Omega_R$ we compare with the model of Step~3. Since $S=-\mass z^{-1}(1+O(r^{-1}))$ and $S'=\mass z^{-2}(1+O(r^{-1}))$, we have
+$b_\varepsilon=b^\circ_\varepsilon+f_\varepsilon$, where $b^\circ_\varepsilon$ is the model source of Step~3 for
+$(-\mass/z)^{1+\varepsilon}$, of modulus $\tfrac12(1+\varepsilon)\mass^{1+\varepsilon}r^{-2-\varepsilon}$, and $|f_\varepsilon|\le Cr^{-3-\varepsilon}\le Cr^{-3}$ for
+$r\ge1$, uniformly in $\varepsilon$ (no logarithm appears). Let $V^\circ_\varepsilon=c_\varepsilon r^{-\varepsilon}y_\varepsilon(\theta)$, with a constant $|c_\varepsilon|\le C$,
+be the model potential of Step~3 for $b^\circ_\varepsilon$; let $\chi$ be a smooth radial cut-off with $\chi=0$ for $r\le1$ and $\chi=1$
+for $r\ge2$; and put $U_\varepsilon=V_\varepsilon-\chi V^\circ_\varepsilon$.
+Since $y_\varepsilon(0)=y_\varepsilon(\pi)=0$, $U_\varepsilon$ is bounded and vanishes on $\R$, and $|\Delta U_\varepsilon|\le Cr^{-3}$
+for $r\ge2$ and $|\Delta U_\varepsilon|\le C$ for $r\le2$ (this includes the terms in which a derivative falls on $\chi$), uniformly for
+$0\le\varepsilon\le\varepsilon_1$. So $U_\varepsilon$ is the Green potential of $-\Delta U_\varepsilon$, and Lemma~\ref{lem:dirichlet}(b) gives
+$U_\varepsilon=O((1+\log r)/r)$ and $\nabla U_\varepsilon=O((1+\log r)/r^2)$, uniformly in $\varepsilon$. Hence on
+$\Omega_R$ the function $\mathcal Cb_\varepsilon$ is the model $-2\partial V^\circ_\varepsilon$, of size $r^{-1-\varepsilon}$, up to an error
+$O((1+\log r)r^{-2})$; and $\crit\varepsilon=(-\mass/z)^{1+\varepsilon}(1+O(r^{-1}))$. Against the model, these errors give integrands
+$O\bigl((1+\log r)r^{-3}\bigr)$ uniformly in $\varepsilon$. So, for $0\le\varepsilon\le\varepsilon_1$,
+\[
+  E^\circ_R(\varepsilon)=\int_{\Omega_R}\Bigl[\bigl(|\mathcal Cb_\varepsilon|^2-\kz|\crit\varepsilon|^2\bigr)
+  -\bigl(|2\partial V^\circ_\varepsilon|^2-\kz|(-\mass/z)^{1+\varepsilon}|^2\bigr)\Bigr]dA
+\]
+converges absolutely. At $\varepsilon=0$ their difference is absolutely integrable, although the individual brackets are not.
+The function $E^\circ_R$ is continuous on $[0,\varepsilon_1]$: its integrand is dominated by $C(1+\log r)r^{-3}$ uniformly in $\varepsilon$ and converges
+pointwise. For $\varepsilon>0$ the model bracket integrates over $\Omega_R$, by Step~3 and
+$\int_{\Omega_R}|z|^{-2-2\varepsilon}\,dA=R^{-2\varepsilon}/(2\varepsilon)$, to $\mass^{2+2\varepsilon}\bigl(B(\varepsilon)-\kz\bigr)R^{-2\varepsilon}/(2\varepsilon)$; hence
+\[
+  \int_{\Omega_R}\bigl(|\mathcal Cb_\varepsilon|^2-\kz|\crit\varepsilon|^2\bigr)dA
+  =\mass^{2+2\varepsilon}\,\bigl(B(\varepsilon)-\kz\bigr)\frac{R^{-2\varepsilon}}{2\varepsilon}+E^\circ_R(\varepsilon).
+\]
+At $\varepsilon=0$ the model bracket integrates to $0$ over every half-annulus ($B(0)=\kz$), so
+$E^\circ_R(0)=\lim_{R'\to\infty}\int_{R<|z|<R'}(|v_S|^2-\kz|S|^2)\,dA$, the tail of the finite part \eqref{eq:deficit}. By \eqref{eq:B} the model term tends to $\kz\mass^2$ as $\varepsilon\to0^+$. Letting $\varepsilon\to0^+$ at fixed $R$, the
+integral over $D_R$ and $E^\circ_R(0)$ add up to $-\Def(S)$ by \eqref{eq:deficit}, so
+\begin{equation}\label{eq:N0}
+  \lim_{\varepsilon\to0^+}N(\varepsilon)=\kz\,\mass^2-\Def(S).
+\end{equation}
+
+\emph{Step 5: conclusion.} By \eqref{eq:frozen}, \eqref{eq:N0} and $\norm{\crit\varepsilon}^2=\mass^2/(2\varepsilon)+O(1)$,
+\[
+  \Kq(\crit\varepsilon)=\kz+\frac{N(\varepsilon)}{\norm{\crit\varepsilon}^2}+O(\varepsilon^2)
+  =\kz+\frac{2\varepsilon}{\mass^2}\bigl(\kz\mass^2-\Def(S)\bigr)+o(\varepsilon).
+\]
+This is Proposition~\ref{prop:slope}. \qed
+
+\section{Small-mass constants}\label{app:smallmass}
+In this appendix we prove Lemma~\ref{lem:smallmass}. By Lemma~\ref{lem:deficit}, $\Def(cS)=c^2\Def(S)$ and the deficit is
+invariant under real translation and dilation. Let $\pole_1$ and $\pole_2$ be the poles of masses $m_1$ and $m_2$. We may
+therefore assume $m_1=1$ and $\pole_1=-i$; then $m_2\le2^{-12}$. Put
+\[
+  S_{\pole_1}=-\frac1{z+i},\qquad S_{\pole_2}=-\frac1{z-\pole_2},\qquad S=S_{\pole_1}+m_2S_{\pole_2},\qquad \xi=\frac{m_2S_{\pole_2}}{S_{\pole_1}}=m_2\,\frac{z+i}{z-\pole_2}
+\]
+Put $d=|\pole_1-\pole_2|$. If $d=0$, then $S=(1+m_2)S_{\pole_1}$ has one pole and Corollary~\ref{cor:one-pole} gives the claim; so
+let $d>0$. Write $r_1=|z+i|$ and $r_2=|z-\pole_2|$ for the distances to the two poles (with $r_1\ge1$ on $\overline{\U}$,
+and $r=|z|$ as before) and $L_{m_2}=\log(2/m_2)$. We use the optimal
+witnesses $\omega_1=W^*_{S_{\pole_1}}$ and $\omega_2=W^*_{S_{\pole_2}}$ of Lemma~\ref{lem:one-pole-witness}, the functions $v_1=v_{S_{\pole_1}}=S_{\pole_1}\iota$
+with $\iota=\Arg S_{\pole_1}-\omega_1$, and $v_2=S_{\pole_2}(\Arg S_{\pole_2}-\omega_2)$. By Lemma~\ref{lem:one-pole-witness}(c),(d), with
+$M_\omega=\pi/2+\log2<2.264$,
+\begin{equation}\label{eq:sm-basic}
+  |v_1|\le M_\omega|S_{\pole_1}|,\qquad |v_2|\le M_\omega|S_{\pole_2}|,\qquad \bigl|\kz-|\iota|^2\bigr|<4.304 .
+\end{equation}
+Throughout, $m_2\le1/10$ suffices for the region estimates, and only the last step uses $m_2\le2^{-12}$.
+
+\subsection{The blended witness}
+Since $S=S_{\pole_1}(1+\xi)$ and $\Arg S,\Arg S_{\pole_1}\in(0,\pi)$, the difference $\Arg S-\Arg S_{\pole_1}$ lies in $(-\pi,\pi)$ and equals
+$\arg(1+\xi)$. Likewise, $\Arg S-\Arg S_{\pole_2}=\arg(1+1/\xi)$. Put
+\[
+  \begin{aligned}
+  W_{\mathrm b}&=\frac{S_{\pole_1}\omega_1+m_2S_{\pole_2}\,\omega_2}{S},\\
+  g&=S_{\pole_1}\arg(1+\xi)+m_2S_{\pole_2}\arg(1+1/\xi)\\
+  &=S\Arg S-S_{\pole_1}\Arg S_{\pole_1}-m_2S_{\pole_2}\Arg S_{\pole_2} .
+  \end{aligned}
+\]
+$W_{\mathrm b}$ is a witness: $S$ has no zero on $\overline{\U}$, and $S_{\pole_1}\omega_1+m_2S_{\pole_2}\omega_2=\tfrac\pi2S+O(\log r/r^2)$ while
+$S=-(1+m_2)/z\,(1+O(1/r))$. Pointwise, $S(\Arg S-W_{\mathrm b})=v_1+m_2v_2+g$, and
+$\kz|S|^2-|v_1+m_2v_2|^2=(\kz|S_{\pole_1}|^2-|v_1|^2)+m_2^2(\kz|S_{\pole_2}|^2-|v_2|^2)+2m_2\operatorname{Re}(\kz S_{\pole_1}\bar S_{\pole_2}-v_1\bar v_2)$. Integrate over
+$D_R$ and let $R\to\infty$. The first two terms give $\Def(S_{\pole_1})+m_2^2\Def(S_{\pole_2})=\done(1+m_2^2)$ (Corollary~\ref{cor:one-pole}).
+The terms with $g$ converge absolutely, because $g=O(r^{-2})$ and $v_1,v_2=O(1/r)$. Since $L_S[W_{\mathrm b}]$ exists
+(Lemma~\ref{lem:witness}), so does
+$J=\lim_{R\to\infty}\int_{D_R}\operatorname{Re}(\kz S_{\pole_1}\bar S_{\pole_2}-v_1\bar v_2)\,dA$, and
+\begin{equation}\label{eq:blend}
+  \Def(S)\ \ge\ L_S[W_{\mathrm b}]=\done(1+m_2^2)+2m_2J-\norm{g}^2-2\operatorname{Re}\langle v_1+m_2v_2,\,g\rangle .
+\end{equation}
+Put $g_{\mathrm{lin}}=S_{\pole_1}\operatorname{Im}(S_{\pole_2}/S_{\pole_1})+S_{\pole_2}(\Arg S_{\pole_1}-\Arg S_{\pole_2})$, the limit of $g/m_2$ as $m_2\to0$, which is $O(r^{-2})$. Then
+\eqref{eq:blend} reads $\Def(S)\ge\done(1+m_2^2)+m_2\Psi_1+\Psi_2$ with
+\[
+  \Psi_1=2J-2\operatorname{Re}\langle v_1,g_{\mathrm{lin}}\rangle,\qquad
+  \Psi_2=-2\operatorname{Re}\langle v_1,g-m_2g_{\mathrm{lin}}\rangle-\norm{g}^2-2m_2\operatorname{Re}\langle v_2,g\rangle .
+\]
+
+\subsection{The size of $g$}
+We use $|\arg(1+\eta)|\le\arcsin|\eta|\le\tfrac\pi2|\eta|$ for $|\eta|\le1$, $\eta\ne-1$, and $|\arg(1+\eta)|\le\pi$ for every
+$\eta\ne-1$ (here $1+\xi=S/S_{\pole_1}$ and $1+1/\xi=S/(m_2S_{\pole_2})$ never vanish).
+\begin{enumerate}[label=(\roman*)]
+\item If $|\xi|\le1$, then $|g|\le\tfrac\pi2|S_{\pole_1}||\xi|+\pi m_2|S_{\pole_2}|=\tfrac{3\pi}2m_2|S_{\pole_2}|$. If $|\xi|\ge1$, then
+  $|g|\le\pi|S_{\pole_1}|+\tfrac\pi2m_2|S_{\pole_2}|/|\xi|=\tfrac{3\pi}2|S_{\pole_1}|$. In both cases $|g|\le\tfrac{3\pi}2\min(m_2|S_{\pole_2}|,|S_{\pole_1}|)$.
+\item \emph{Far region} $r_2\ge2d$. Write $\xi=m_2+\xi'$ with $\xi'=m_2(\pole_2-\pole_1)/(z-\pole_2)$. Then
+  $|\xi'|\le m_2d/r_2\le m_2/2$. Put $\eta=\xi'/(1+m_2)$. Since $1+\xi=(1+m_2)(1+\eta)$ and $|\eta|\le m_2d/r_2$, we get
+  $|\arg(1+\xi)|=|\arg(1+\eta)|\le\tfrac\pi2m_2d/r_2$. Also $\arg(1+1/\xi)=\arg(1+\xi)-\arg\xi$ with
+  $|\arg\xi|=|\arg(1+(\pole_2-\pole_1)/(z-\pole_2))|\le\tfrac\pi2d/r_2$. With $|S_{\pole_1}|\le1/(r_2-d)\le2/r_2$,
+  $|S_{\pole_2}|=1/r_2$: $|g|\le\tfrac\pi2(3+m_2)\,m_2d/r_2^2$.
+\item \emph{Disc} $r_2<r_A=m_2d/(1-m_2)$. If $r_2\ge r_A$, then $m_2|z+i|\le m_2(r_2+d)\le r_2$, that is, $|\xi|\le1$.
+  Thus $\{|\xi|>1\}\subset\{r_2<r_A\}$. In the disc, $|S_{\pole_1}|\le1/(d-r_A)=(1-m_2)/(d(1-2m_2))$.
+\item \emph{Annulus} $r_A\le r_2<2d$: there $\min(m_2|S_{\pole_2}|,|S_{\pole_1}|)=m_2/r_2$.
+\end{enumerate}
+With $dA=dx\,dy/\pi$, the disc $\{r_2<c\}$ has measure $c^2$, $\int_{r_2<c}r_2^{-1}dA=2c$, $\int_{c_1<r_2<c_2}r_2^{-2}dA=2\log(c_2/c_1)$
+and $\int_{r_2>c}r_2^{-k}dA=2c^{2-k}/(k-2)$ for $k>2$. Hence, for $m_2\le1/10$,
+\[
+  \norm{g}^2\le\tfrac{9\pi^2}4\Bigl(\frac{m_2^2}{(1-2m_2)^2}+2m_2^2L_{m_2}\Bigr)+\Bigl(\tfrac\pi2(3+m_2)\Bigr)^2\frac{m_2^2}4
+  \le m_2^2\bigl(41+44.42\,L_{m_2}\bigr),
+\]
+since $\tfrac{9\pi^2}4\cdot1.5625+5.928<41$ and $\tfrac{9\pi^2}2<44.42$.
+
+\subsection{The first-order term}
+\begin{lemma}\label{lem:sm-lambda}
+$\Psi_1=2\done+2\operatorname{Re}\mathcal Y$, where $\mathcal Y=\int_\U S_{\pole_1}\,\overline{(S_{\pole_2}-S_{\pole_1})}\,Q\,dA$ (absolutely convergent) and
+$Q=\kz-|\iota|^2-i\operatorname{Re}\iota$. Moreover $|\Psi_1-2\done|\le167$ for every position of $\pole_2$.
+\end{lemma}
+
+\begin{proof}
+\emph{The identity.} The function $S_{\pole_2}(\omega_1-\omega_2)$ is analytic on $\U$, continuous on $\overline{\U}$ and $O((1+\log r)/r^2)$,
+because both witnesses are $\pi/2+O((1+\log r)/r)$. Substitute $v_1=S_{\pole_1}\iota$, $v_2=S_{\pole_2}(\Arg S_{\pole_2}-\omega_2)$ and
+$\bar\iota=\Arg S_{\pole_1}-\bar\omega_1$. A direct expansion, using $|S_{\pole_1}|^2\operatorname{Im}(S_{\pole_2}/S_{\pole_1})=-\operatorname{Im}(S_{\pole_1}\bar S_{\pole_2})$, gives at every point
+\[
+  \operatorname{Re}\bigl(\kz S_{\pole_1}\bar S_{\pole_2}-v_1\bar v_2\bigr)-\operatorname{Re}\bigl(v_1\bar g_{\mathrm{lin}}\bigr)
+  =\operatorname{Re}\bigl(S_{\pole_1}\bar S_{\pole_2}\,Q\bigr)-\operatorname{Re}\bigl(v_1\overline{S_{\pole_2}(\omega_1-\omega_2)}\bigr).
+\]
+We integrate over $D_R$ and let $R\to\infty$. Since $\int_\U v_1\overline{S_{\pole_2}(\omega_1-\omega_2)}\,dA=0$ by Lemma~\ref{lem:orth},
+we obtain $\Psi_1=2\lim_R\int_{D_R}\operatorname{Re}(S_{\pole_1}\bar S_{\pole_2}\,Q)\,dA$. Split $S_{\pole_1}\bar S_{\pole_2}=|S_{\pole_1}|^2+S_{\pole_1}\overline{(S_{\pole_2}-S_{\pole_1})}$. The first part gives
+$2\lim_R\int_{D_R}|S_{\pole_1}|^2(\kz-|\iota|^2)\,dA=2L_{S_{\pole_1}}[\omega_1]=2\Def(S_{\pole_1})=2\done$ (Lemma~\ref{lem:witness}, equality case). In the
+second, $|S_{\pole_2}-S_{\pole_1}|=d/(r_1r_2)$. The integrand is therefore $O(r^{-3})$, and $\mathcal Y$ converges absolutely.
+
+\emph{The bound.} By \eqref{eq:sm-basic}, $|Q|\le c_Q:=\sqrt{4.304^2+2.264^2}<4.87$, and $|S_{\pole_1}\overline{(S_{\pole_2}-S_{\pole_1})}|=d/(r_1^2r_2)$.
+
+Let $d\le4$. On $\{r_2>r_1\}$ the integrand is at most $dr_1^{-3}$, and $\int_{r_1\ge1}r_1^{-3}dA=2$. On $\{r_2\le r_1\}$
+we have $r_1\ge\max(r_2,d/2,1)=:\max(r_2,c_0)$, and therefore $1/(r_1^2r_2)\le\min(c_0^{-2}r_2^{-1},r_2^{-3})$, whose integral is at
+most $2c_0^{-1}+2c_0^{-1}$. Therefore $|\mathcal Y|\le c_Qd\,(2+4/c_0)\le16\,c_Q$ (check $d\le2$ and $2<d\le4$ separately).
+
+If $d>4$, let $\mathcal N=\{r_1<d/2\}$. Outside $\mathcal N$, cover $\U$ by $\{r_2<d/2\}$, $\{r_2\ge d/2,\ r_1\le r_2\}$ and
+$\{r_2\ge d/2,\ r_2<r_1\}$. On the first, $r_1\ge d/2$ and the integral of $d/(r_1^2r_2)$ is at most
+$d(2/d)^2\cdot2(d/2)=4$. On the second it is at most $d\int_{r_1\ge d/2}r_1^{-3}dA=4$, and on the third at most
+$d\int_{r_2\ge d/2}r_2^{-3}dA=4$. Inside $\mathcal N$ we have $r_2>d/2$, and
+\begin{gather*}
+  \int_{\mathcal N}S_{\pole_1}\overline{(S_{\pole_2}-S_{\pole_1})}\,Q\,dA=\int_{\mathcal N}S_{\pole_1}\bar S_{\pole_2}\,Q\,dA-\int_{\mathcal N}|S_{\pole_1}|^2Q\,dA,\\
+  \Bigl|\int_{\mathcal N}S_{\pole_1}\bar S_{\pole_2}\,Q\,dA\Bigr|\le c_Q\frac2d\int_{r_1<d/2}\frac{dA}{r_1}=2c_Q,
+\end{gather*}
+and $\operatorname{Re}\int_{\mathcal N}|S_{\pole_1}|^2Q\,dA=I(d/2)$, where $I(R')=\int_{\U\cap\{r_1<R'\}}|S_{\pole_1}|^2(\kz-|\iota|^2)\,dA$. So
+$|\operatorname{Re}\mathcal Y|\le14c_Q+I^*$ with $I^*=\sup_{R'}|I(R')|$.
+
+\emph{The bound on $I^*$.} In polar coordinates $z=-i+r_1e^{i\chi}$, the circle $r_1=t>1$ meets $\U$ in
+$\chi\in(\chi_0,\pi-\chi_0)$, where $\sin\chi_0=1/t$. There $|S_{\pole_1}|^2=t^{-2}$, $\Arg S_{\pole_1}=\pi-\chi$ and $\iota=(\pi/2-\chi)-q$, with $q$ as in
+Lemma~\ref{lem:one-pole-witness}. So
+$I(R')=\pi^{-1}\int_1^{R'}t^{-1}\int_{\chi_0}^{\pi-\chi_0}(\kz-|\iota|^2)\,d\chi\,dt$. For $R'\le20$, $|I(R')|\le4.304\log20<12.894$ by \eqref{eq:sm-basic}. For $t>2$
+we have $\chi_0<\pi/6$. Since $\int_0^\pi(\kz-(\pi/2-\chi)^2)\,d\chi=0$ and the integrand lies in $[-\pi^2/6,0]$ for $\chi\le\chi_0$,
+the angular integral of $\kz-(\pi/2-\chi)^2$ over $(\chi_0,\pi-\chi_0)$ lies in $[0,\tfrac{\pi^2}3\chi_0]\subset[0,\tfrac{\pi^3}{6t}]$. The
+rest of $\kz-|\iota|^2$ is $2(\pi/2-\chi)\operatorname{Re}q-|q|^2$, of absolute value at most $(\pi+\log2)|q|$. On the circle,
+$|q|\le|\operatorname{Log}(z+i)-\operatorname{Log}(2i)|/|z-i|\le(\log t+5.52)/(t-2)$. Hence the inner integral (over $\chi$) has modulus at most $5.17/t+12.05(\log t+5.52)/(t-2)$, and for
+$R'>20$
+\[
+  |I(R')-I(20)|\le\frac1\pi\int_{20}^\infty\Bigl(\frac{5.17}{t^2}+12.05\cdot\frac{20}{18}\cdot\frac{\log t+5.52}{t^2}\Bigr)dt<2.111 .
+\]
+So $I^*<12.894+2.111=15.005$, and $|\Psi_1-2\done|\le2\max(16c_Q,\,14c_Q+I^*)<2\max(77.92,\,83.19)<167$.
+\end{proof}
+
+\subsection{The remainder}
+\begin{lemma}\label{lem:sm-remainder}
+For $m_2\le1/10$ and every position of $\pole_2$, $\Psi_2\ge-m_2^2(520+111L_{m_2})$.
+\end{lemma}
+
+\begin{proof}
+We bound the three terms of $\Psi_2$, using \eqref{eq:sm-basic} and the regions of the previous subsection.
+
+\emph{$\norm{g}^2\le m_2^2(41+44.42L_{m_2})$}, shown above.
+
+\emph{$2m_2|\langle v_2,g\rangle|\le2m_2M_\omega\int|S_{\pole_2}||g|\,dA$.} On the disc, $|g|\le\tfrac{3\pi}2|S_{\pole_1}|$ and $\int_{r_2<r_A}r_2^{-1}dA=2r_A$,
+which gives at most $\tfrac{3\pi}2\cdot2m_2/(1-2m_2)\le\tfrac{3\pi}2\cdot2.5\,m_2$. On the annulus, $|g|\le\tfrac{3\pi}2m_2/r_2$, which
+gives at most $\tfrac{3\pi}2\cdot2m_2L_{m_2}$. On the far region, (ii) gives at most $\tfrac\pi2(3+m_2)m_2<4.87m_2$. Altogether
+$2m_2|\langle v_2,g\rangle|\le2M_\omega\bigl(\tfrac{3\pi}2\cdot2.5+4.87\bigr)m_2^2+6\pi M_\omega m_2^2L_{m_2}<m_2^2(75.40+42.68L_{m_2})$.
+
+\emph{$2|\langle v_1,g-m_2g_{\mathrm{lin}}\rangle|\le2M_\omega\int|S_{\pole_1}||g-m_2g_{\mathrm{lin}}|\,dA$.} Here
+$g-m_2g_{\mathrm{lin}}=S_{\pole_1}\bigl(\arg(1+\xi)-\operatorname{Im}\xi\bigr)+m_2S_{\pole_2}\arg(1+\xi)$. We use
+$|\operatorname{Log}(1+\eta)-\eta|\le|\eta|^2/(2(1-|\eta|))$ and three regions.
+On the far region, with $\eta$ as in (ii), $\arg(1+\xi)-\operatorname{Im}\xi=\operatorname{Im}(\operatorname{Log}(1+\eta)-\eta)-m_2\operatorname{Im}\eta$, of size at
+most $|\eta|^2/(2(1-|\eta|))+m_2|\eta|\le m_2^2(d/r_2)(0.53\,d/r_2+1)\le1.27\,m_2^2d/r_2$ (as $|\eta|\le m_2d/r_2\le1/20$). With $|S_{\pole_1}|\le2/r_2$ and $|\arg(1+\xi)|\le\tfrac\pi2m_2d/r_2$ this gives
+$|g-m_2g_{\mathrm{lin}}|\le4.12\,m_2^2d/r_2^2$, and the far region contributes at most $2M_\omega\cdot4.12\cdot2m_2^2=16.48M_\omega m_2^2$.
+On $\{|\xi|\le1/2,\ r_2<2d\}$ we have $r_2\ge2m_2d/(1+2m_2)$, $|\arg(1+\xi)-\operatorname{Im}\xi|\le|\xi|^2$ and
+$|\arg(1+\xi)|\le\tfrac\pi3|\xi|$. These bounds give $|g-m_2g_{\mathrm{lin}}|\le(1+\tfrac\pi3)m_2^2|S_{\pole_2}|^2/|S_{\pole_1}|<2.57m_2^2|S_{\pole_2}|^2/|S_{\pole_1}|$, and this
+region contributes at most $2M_\omega\cdot2.57m_2^2\cdot2\log\frac{1+2m_2}{m_2}\le4\cdot2.57\,M_\omega m_2^2L_{m_2}$.
+On $\{|\xi|>1/2\}\subset\{r_2<r_B\}$, $r_B=2m_2d/(1-2m_2)\le2.5m_2d$, we have $|S_{\pole_1}|\le1/(d-r_B)\le1.34/d$,
+$|g|\le\tfrac{3\pi}2|S_{\pole_1}|$ and $|m_2g_{\mathrm{lin}}|\le(1+\pi)m_2/r_2<4.15m_2/r_2$. This region contributes at most
+$2M_\omega\bigl(\tfrac{3\pi}2\cdot1.34^2\cdot6.25+4.15\cdot1.34\cdot5\bigr)m_2^2<365.36\,m_2^2$.
+Altogether $2|\langle v_1,g-m_2g_{\mathrm{lin}}\rangle|<m_2^2(402.67+23.28L_{m_2})$.
+
+The sum of the three bounds is less than $m_2^2\bigl((41+75.40+402.67)+(44.42+42.68+23.28)L_{m_2}\bigr)<m_2^2(520+111L_{m_2})$.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:smallmass}]
+By \eqref{eq:blend} and Lemmas~\ref{lem:sm-lambda} and~\ref{lem:sm-remainder}, with $\mass=1+m_2$,
+\begin{align*}
+  \Def(S)-\kz\mass^2&\ge(\done-\kz)-m_2\bigl(167-2(\done-\kz)\bigr)+m_2^2(\done-\kz)-m_2^2(520+111L_{m_2})\\
+  &\ge(\done-\kz)-m_2\bigl(167-2(\done-\kz)\bigr)-m_2^2(520+111L_{m_2}).
+\end{align*}
+The last expression decreases in $m_2$ on $(0,2^{-12}]$, and at $m_2=2^{-12}$ it is at least
+$0.0790756-0.0407329-0.0000907>0.0382$. Since $m_1=1$, this is the claim $\Def(S)-\kz\mass^2>0.038\,m_1^2$.
+\end{proof}
+\section{The flux identity and the closed form of $v_S$}\label{app:flux}
+
+\subsection{Proof of Lemma~\ref{lem:flux}}
+Fix $(s,\gamma)$, put $S_*=S_{s,\gamma,u_*}$ for some $u_*>0$, and for $t>-u_*$ let $S_t(z)=S_*(z+it)$, so that
+$S_t=S_{s,\gamma,u_*+t}$. In the coordinate $Z=z+it$ the function $S_t$ on $\U$ becomes $S_*$ on the moving half-plane
+$\Omega_t=\{\operatorname{Im}Z>t\}$; the source $\rho(Z)=\rho_{S_*}(Z)$ of \eqref{eq:source} is \emph{fixed} in these coordinates and only
+the domain moves. Let $\mathcal G_t$ be the Dirichlet Green function of $-\Delta$ on $\Omega_t$, $U_t=\mathcal G_t(2\rho)$, and let
+$\mathcal P_y(x)=y/(x^2+y^2)$ be the Poisson kernel, so that $\mathcal P_a*\mathcal P_b=\mathcal P_{a+b}$ for the convolution with $dx/\pi$.
+
+\emph{The derivative of the Green function.} For $Z,Z'\in\Omega_t$,
+$\mathcal G_t(Z,Z')=\tfrac12\log\bigl|(Z-\bar Z'-2it)/(Z-Z')\bigr|$ (with the normalisation of $dA$), and a direct differentiation gives
+\[
+  \partial_t\mathcal G_t(Z,Z')=-\mathcal P_{\operatorname{Im}Z+\operatorname{Im}Z'-2t}(\operatorname{Re}Z-\operatorname{Re}Z')
+  =-\int_\R\mathcal P_{\operatorname{Im}Z-t}(\operatorname{Re}Z-x)\,\mathcal P_{\operatorname{Im}Z'-t}(\operatorname{Re}Z'-x)\,\frac{dx}\pi .
+\]
+The inward normal derivative of $\mathcal G_t(\cdot,Z')$ at the boundary point $x+it$ is $\mathcal P_{\operatorname{Im}Z'-t}(x-\operatorname{Re}Z')$.
+Hence $b_t(x):=\partial_yU_t(x+it)=\int_{\Omega_t}\mathcal P_{\operatorname{Im}Z'-t}(x-\operatorname{Re}Z')\,2\rho(Z')\,dA(Z')$, and
+$\partial_tU_t(Z)=-\int_\R\mathcal P_{\operatorname{Im}Z-t}(\operatorname{Re}Z-x)\,b_t(x)\,dx/\pi$; there is no term from the moving boundary,
+because $\mathcal G_t$ vanishes there.
+
+\emph{Domination.} $|\rho(Z)|\le\tfrac12\sum_ja_j|Z-\pole_j|^{-2}$. For the term of $\pole_j$, at depth $y_j>0$ below the line
+$\operatorname{Im}Z=t$, with $x_j=\operatorname{Re}\pole_j$, the semigroup property gives the exact boundary derivative
+$a_j\int_0^\infty\mathcal P_{2y+y_j}(x-x_j)(y+y_j)^{-1}dy$ (for a source point $Z'$ put $y=\operatorname{Im}Z'-t$; then
+$|Z'-\pole_j|^{-2}=\mathcal P_{y+y_j}(\operatorname{Re}Z'-x_j)/(y+y_j)$, and
+$\mathcal P_y*\mathcal P_{y+y_j}=\mathcal P_{2y+y_j}$), which is at most $\min\bigl(a_j/y_j,\pi a_j/(2|x-x_j|)\bigr)$. So $b_t$ and its analogue
+$b^{\rm abs}_t$ with $|\rho|$ in place of $\rho$ are in $L^2(\R)$, uniformly for $t$ in compact subintervals, and Tonelli gives
+$\int_{\Omega_t}|\rho||\partial_tU_t|\,dA\le\int_\R(b_t^{\rm abs})^2dx/\pi<\infty$.
+
+\emph{The energy and the mass.} Let $E_R(t)=\operatorname{Re}\int_{\Omega_t\cap\{|Z|<R\}}\rho\,\overline{U_t}\,dA$. Its derivative has no
+term from the lower boundary ($U_t=0$ there), so $E_R'(t)=\operatorname{Re}\int_{\Omega_t\cap\{|Z|<R\}}\rho\,\overline{\partial_tU_t}\,dA$;
+the rule for differentiating under the integral applies, because $|\partial_tU_t|\le\sup_x|b_t(x)|\le\sum_ja_j/y_j$ up to the
+moving line. As $R\to\infty$ this tends to the same integral over $\Omega_t$,
+uniformly for $t\in[t_1,t_2]$ ($-u_*<t_1<t_2$). Indeed, put $b^*(x)=\sum_j\min\bigl(a_j/(t_1+u_*),\,\pi a_j/(2|x-x_j|)\bigr)$;
+it is in $L^2(\R)$, it does not depend on $t$, and $b^{\rm abs}_t\le b^*$. The part of the integral over $|Z|\ge R$ is at most
+$\tfrac12\int_\R b^*\,b^{{\rm abs},R}_t\,dx/\pi$, where $b^{{\rm abs},R}_t\le b^*$ is $b^{\rm abs}_t$ with the source cut to $|Z'|\ge R$. For each
+$x$, $\sup_tb^{{\rm abs},R}_t(x)=O(1/R)$, so this tends to $0$ uniformly in $t$ by dominated convergence. By the formula for
+$\partial_tU_t$ and Fubini,
+\[
+  \int_{\Omega_t}\rho\,\overline{\partial_tU_t}\,dA
+  =-\int_\R\overline{b_t(x)}\Bigl(\int_{\Omega_t}\mathcal P_{\operatorname{Im}Z-t}(\operatorname{Re}Z-x)\,\rho(Z)\,dA(Z)\Bigr)\frac{dx}\pi
+  =-\frac12\int_\R|b_t(x)|^2\,\frac{dx}\pi ,
+\]
+because the inner integral is $b_t(x)/2$ ($\mathcal P_y$ is even). So $\lim_{R\to\infty}E_R'(t)=-\tfrac12\int_\R|b_t(x)|^2dx/\pi$, locally
+uniformly in $t$; integrating in $t$ first at fixed $R$ and then letting $R\to\infty$ justifies the exchange of limits. The
+cut mass $M_R(t)=\int_{\Omega_t\cap\{|Z|<R\}}|S_*|^2dA$ has derivative $-\int_{x^2+t^2<R^2}|S_*(x+it)|^2dx/\pi$. On
+$D_{R,t}=\Omega_t\cap\{|Z|<R\}$, Green's formula gives $\pi^{-1}\int_{D_{R,t}}|\nabla U_t|^2dx\,dy=2\operatorname{Re}\int_{D_{R,t}}\rho\overline{U_t}\,dA$ plus a term on
+the arc $|Z|=R$ (the line contributes nothing, as $U_t=0$ there). We apply Lemma~\ref{lem:far} to $S_t$ in the original
+coordinate $z=Z-it$ (so that $U_t(Z)=U_{S_t}(z)$), with $\theta=\arg z$ and $U_0$ as there; on the arc, $\bigl||z|-R\bigr|\le|t|$. So on the arc
+$U_t=U_0+O((1+\log R)/R)$ and $\nabla(U_t-U_0)=O((1+\log R)/R^2)$. The normal derivative of $U_0$ on the arc is
+$O(|t|/R^2)$, since $\nabla U_0$ is orthogonal to $z$ and $Z-z=it$. Hence the normal derivative of $U_t$ is
+$O((1+\log R)/R^2)$, and the arc term is $O((1+\log R)/R)$.
+Also $|2\partial U_t|^2-|\nabla U_t|^2=-2\operatorname{Im}(\partial_xU_t\,\overline{\partial_yU_t})$ integrates over $D_{R,t}$ to a boundary term, a
+multiple of $\operatorname{Im}\oint U_t\,d\overline{U_t}$. It is $0$ on the line. On the arc, by the same two bounds,
+$U_t\,d\overline{U_t}$ differs from $U_0\,d\overline{U_0}=\tfrac{\mass^2}4\theta(\pi-\theta)(\pi-2\theta)\,d\theta$ by $O((1+\log R)/R^2)\,|dZ|$, and
+$U_0\,d\overline{U_0}$ is real; so this term is $O((1+\log R)/R)$ as well. So the finite part \eqref{eq:deficit} of $\kz|S_t|^2-|v_{S_t}|^2$ is the finite part of
+$\kz|S_*|^2\,dA-2\operatorname{Re}(\rho\overline{U_t})\,dA$ on $\Omega_t$, that is $\Def(S_t)=\lim_{R\to\infty}\bigl(\kz M_R(t)-2E_R(t)\bigr)$ (as in
+Lemma~\ref{lem:deficit}, moving the centre of the cut half-disc costs $o(1)$). Hence
+\[
+  \Def(S_{t_2})-\Def(S_{t_1})=\int_{t_1}^{t_2}\int_\R\Bigl(|b_t(x)|^2-\kz|S_*(x+it)|^2\Bigr)\frac{dx}\pi\,dt .
+\]
+Finally $U_t=0$ on the boundary, so $\partial_xU_t=0$ there and $v_{S_t}(x)=-U_x+iU_y=ib_t(x)$ in the original coordinate; thus
+$|b_t|=|v_{S_t}|$ on $\R$. The integrand is continuous in $t$ (dominated convergence with the bounds above), so $\Def(S_t)$ is
+$C^1$; dividing by $\mass^2=1$ gives Lemma~\ref{lem:flux}. \qed
+
+\subsection{The closed form of $v_S$}
+Let $S$ be a Pick sum with distinct poles $\pole_1,\dots,\pole_n$ and masses $a_1,\dots,a_n$. Its numerator has degree $n-1$.
+Since $\operatorname{Im}S>0$ on $\overline{\U}$, its $n-1$ zeros (with multiplicity) lie in the lower half-plane. List the zeros and
+the poles as $c_1,\dots,c_{2n-1}$, with $\nu_k=+1$ if $c_k$ is a zero and $\nu_k=-1$ if $c_k$ is a pole, so that
+$S'/S=\sum_k\nu_k/(z-c_k)$. For $\operatorname{Im}\pole<0$ and $\operatorname{Im}c<0$ put
+\begin{equation}\label{eq:T}
+  \mathcal T_{\pole,c}(z)=\frac{\overline{\operatorname{Log}(z-c)}-\overline{\operatorname{Log}(\bar\pole-c)}}{z-\pole}
+               -\frac{\operatorname{Log}(z-\pole)-\operatorname{Log}(\bar c-\pole)}{z-\bar c}\qquad(z\in\overline{\U}).
+\end{equation}
+All four logarithms have their arguments in $\U$. They are therefore principal values of analytic functions, and the second
+quotient has a removable singularity at $z=\bar c\in\U$.
+
+\begin{lemma}\label{lem:ratlog}
+For every Pick sum $S$ as above and every $z\in\overline{\U}$,
+\[
+  v_S(z)=\frac i2\sum_{j=1}^n\sum_{k=1}^{2n-1}(-a_j)\,\nu_k\,\mathcal T_{\pole_j,c_k}(z).
+\]
+\end{lemma}
+
+\begin{proof}
+Call the right side $\tilde v$. Each $\mathcal T_{\pole,c}$ is smooth on $\overline{\U}$ and $O((1+\log r)/r)$ at infinity, and
+$\bar\partial \mathcal T_{\pole,c}=\overline{\partial\operatorname{Log}(z-c)}/(z-\pole)=1/\bigl((z-\pole)(\bar z-\bar c)\bigr)$. Hence
+\[
+  \bar\partial\tilde v=\frac i2\,S\,\overline{\sum_k\frac{\nu_k}{z-c_k}}=\frac i2\,S\,\overline{\Bigl(\frac{S'}{S}\Bigr)}=\rho_S .
+\]
+So $V=\tilde v-v_S$ is analytic on $\U$. It is continuous on $\overline{\U}$ and $O((1+\log r)/r)$, by Lemma~\ref{lem:far} for
+$v_S$. By Lemma~\ref{lem:orth}, $\int_{\U}v_S\,\bar g\,dA=0$ for every $g$ that is
+analytic near $\overline{\U}$ and $O(r^{-3})$. We show below that the same holds for each $\mathcal T_{\pole,c}$, hence for $\tilde v$.
+Applied to the functions $g_m$ of Lemma~\ref{lem:uniq}, this gives $\int_{\U}V\bar g_m\,dA=0$ for all $m$.
+Lemma~\ref{lem:uniq} then gives $V=0$.
+
+\emph{Orthogonality of $\mathcal T_{\pole,c}$.} Let $\U_\pole=\{\operatorname{Im}z>\operatorname{Im}\pole\}$, a half-plane that contains
+$\overline{\U}$ and $\bar c$. On $\U_\pole$ the function $A(z)=\bigl(\operatorname{Log}(z-\pole)-\operatorname{Log}(\bar c-\pole)\bigr)/(z-\bar c)$ is
+analytic. Let $\mathcal A$ be a primitive of $A$ on $\U_\pole$, and put
+\[
+  \Lambda(z)=\operatorname{Log}(z-\pole)\Bigl(\overline{\operatorname{Log}(z-c)}-\overline{\operatorname{Log}(\bar\pole-c)}\Bigr)-\mathcal A(z)
+  \qquad(z\in\overline{\U}).
+\]
+Since $\partial\overline{\operatorname{Log}(z-c)}=0$, we have $\partial\Lambda=\mathcal T_{\pole,c}$. Let $g$ be analytic near $\overline{\U}$ and $O(r^{-3})$.
+Green's formula $\iint\partial(\Lambda\bar g)\,dx\,dy=\tfrac i2\oint\Lambda\bar g\,d\bar z$ on $D_R=\U\cap\{|z|<R\}$ gives
+\[
+  \int_{\U}\mathcal T_{\pole,c}\,\bar g\,dA=\frac{i}{2\pi}\int_{\R}\Lambda(x)\,\overline{g(x)}\,dx ,
+\]
+because $|\Lambda\bar g|=O(\log^2R/R^3)$ on the half-circle of radius $R$. For real $x$, conjugation commutes with the principal
+logarithm away from $(-\infty,0]$. Thus $\overline{\operatorname{Log}(x-c)}=\operatorname{Log}(x-\bar c)$ and
+$\overline{\operatorname{Log}(\bar\pole-c)}=\operatorname{Log}(\pole-\bar c)$, and
+\[
+  \Lambda(x)=\operatorname{Log}(x-\pole)\bigl(\operatorname{Log}(x-\bar c)-\operatorname{Log}(\pole-\bar c)\bigr)-\mathcal A(x).
+\]
+We claim that this function of $x\in\R$ extends analytically to the half-plane $L'=\{\operatorname{Im}q<\operatorname{Im}\bar c\}$, which
+contains the closed lower half-plane, with growth $O(\log^2|q|)$. Let $\Gamma=\{\pole-it:t\ge0\}$ be the vertical ray down
+from $\pole$, and let $\lambda$ be the branch of $\log(q-\pole)$ on $\C\setminus\Gamma$ that equals $\operatorname{Log}(q-\pole)$ on $\U_\pole$.
+Then $A$ and $\mathcal A$ continue analytically to $\C\setminus\Gamma$ (with $\lambda$ in place of $\operatorname{Log}(q-\pole)$, and the
+point $\bar c$ stays removable; a primitive exists there because $\C\setminus\Gamma$ is simply connected), and
+$\operatorname{Log}(q-\bar c)$ is analytic on $L'$. So
+$\tilde\Lambda(q)=\lambda(q)\bigl(\operatorname{Log}(q-\bar c)-\operatorname{Log}(\pole-\bar c)\bigr)-\mathcal A(q)$ is analytic on $L'\setminus\Gamma$ and equals
+$\Lambda$ on $\R$. Across $\Gamma$ the branch $\lambda$ jumps by $2\pi i$. Then $A$ jumps by $2\pi i/(q-\bar c)$, so the jump of
+$\mathcal A$ across $\Gamma$ has derivative $2\pi i/(q-\bar c)$ along $\Gamma$. The jump also tends to $0$ as $q\to\pole$: at $q$ it is the
+integral of $A$ along the circle about $\pole$ through $q$, where $|A|=O(\log(1/|q-\pole|))$, and that circle has length
+$2\pi|q-\pole|$. Hence
+$\mathcal A$ is continuous at the tip $\pole$, and it jumps by
+$2\pi i\int_\pole^q dq'/(q'-\bar c)=2\pi i\bigl(\operatorname{Log}(q-\bar c)-\operatorname{Log}(\pole-\bar c)\bigr)$. The jump of $\tilde\Lambda$ is
+therefore $2\pi i\bigl(\operatorname{Log}(q-\bar c)-\operatorname{Log}(\pole-\bar c)\bigr)-2\pi i\bigl(\operatorname{Log}(q-\bar c)-\operatorname{Log}(\pole-\bar c)\bigr)=0$. So
+$\tilde\Lambda$ is continuous across $\Gamma$, hence analytic there (Morera). Near $\pole$ it is bounded, because the factor
+$\operatorname{Log}(q-\bar c)-\operatorname{Log}(\pole-\bar c)$ vanishes at $q=\pole$ and $\mathcal A$ is continuous there; so its singularity at
+$\pole$ is removable. Since $A=O(\log|q|/|q|)$, $\mathcal A$ and $\tilde\Lambda$ are $O(\log^2|q|)$. This proves the
+claim.
+
+Now $g^*(q)=\overline{g(\bar q)}$ is analytic near the closed lower half-plane and $O(|q|^{-3})$, and $\overline{g(x)}=g^*(x)$ on $\R$.
+By Cauchy's theorem on the lower half-discs $\{|q|<R,\ \operatorname{Im}q<0\}$, whose arcs contribute $O(\log^2R/R^2)$,
+$\int_\R\tilde\Lambda(x)g^*(x)\,dx=0$. Hence $\int_\U \mathcal T_{\pole,c}\bar g\,dA=0$.
+\end{proof}
+
+\subsection{Analytic continuation of the flux in the parameters}\label{app:analytic}
+Nodes, partners, the integrand $H$ written with partners and admissible paths are defined in Section~\ref{sec:chain}, before
+Lemma~\ref{lem:top}.
+
+\begin{proof}[Proof of Lemma~\ref{lem:analytic}]
+On the region of the lemma every node lies in the lower and every partner in the upper half-plane. So for real $x$,
+each $x-c$ with $c$ a node lies in $\U$, each $x-c^\#$ lies in the lower half-plane, and each constant $c'-c$ lies in one
+fixed open half-plane. All these logarithms are therefore principal values of analytic functions, and no denominator vanishes
+(the quotient in \eqref{eq:T} is a difference quotient, analytic also where its denominator vanishes). Hence $H(x)$ is
+analytic in each parameter, jointly continuous in $x$ and the parameters, and on compact parts of the region
+$|H(x)|\le C\bigl(1+\log^2(2+|x|)\bigr)/(1+x^2)$, because every factor of $v_S$ and of $\overline{v_S}$ written with partners is $O(\log|x|/|x|)$ and those of
+$S$ are $O(1/|x|)$. By Fubini and Morera, $\int_\R H\,dx$ is analytic in each parameter, and it equals $\pi\flux$ at real
+parameters. The same holds for $\flux_\xi$ of Section~\ref{sec:cells}. On a cell $\flux_\xi=u\flux$, and $s$, $\gamma$ (or
+$\log\gamma$) and $u$ are affine or exponential functions of $\xi_1,\xi_2,\xi_3$. At the top cell
+$\flux_\xi=\tfrac12e^{-1/2}\tilde u^{-1}\flux_{\tilde u}$, where $\flux_{\tilde u}$ is the same kind of integral for the function of
+Lemma~\ref{lem:top} and $\tilde u$ is affine in $\xi_3$; Lemma~\ref{lem:top} covers $\tilde u=0$.
+\end{proof}
+
+When $s$ is complex and $u$ is small, the zero may leave the lower half-plane (or its partner the upper one), so
+Lemma~\ref{lem:analytic} does not apply on $\R$. The integral is then taken along an admissible path off $\R$; this is
+justified as follows.
+
+\begin{lemma}\label{lem:analytic-window}
+Let $\gamma\in[0,\pi/2]$ and $u>0$ be real. In $H$, use for $\operatorname{Log}(z-c)$ the branch whose cut runs vertically down
+from each node $c$ and up from each partner: $\arg(z-c)\in(-\pi/2,3\pi/2)$ for a node $c$ and
+$\arg(z-c^\#)\in(-3\pi/2,\pi/2)$ for a partner $c^\#$; at real parameters these agree with the principal value on $\R$. For
+each constant logarithm use the branch continued from its half-plane at
+real parameters, with its cut on the half of the imaginary axis outside that half-plane: $i[0,\infty)$ for an argument
+$c-c'^\#$, which lies in the lower half-plane at real parameters, and $-i[0,\infty)$ for $c'^\#-c$. Call a path \emph{admissible} if it equals $\R$ outside a bounded set and
+meets none of these cuts.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item An admissible path exists, and the integral of $H$ is the same along all of them, as long as no node lies
+  directly above a partner (same real part, imaginary part at least as large).
+\item For $|\operatorname{Im}s|<\pi/2$ no node lies directly above a partner.
+\item Hence $s\mapsto\frac1\pi\int H$, along any admissible path, is analytic on the strip $|\operatorname{Im}s|<\pi/2$, and equals
+  $\flux$ at real $s$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) The cuts are closed vertical rays: downward ones from the nodes and upward ones from the partners (rays of the same
+direction from nodes with the same real part are nested). On a
+vertical line the downward rays cover the heights up to the highest node on it and the upward rays those from the lowest
+partner on it. If no node lies above a partner, a gap is left, and a path through these gaps exists. The union of the
+rays and $\infty$ is a tree on the Riemann sphere. Its complement is therefore connected and simply connected. $H$ is
+analytic on this complement, and $H=O(\log^2|z|/|z|^2)$ uniformly near the ends. Two admissible paths agree outside a bounded set,
+and by Cauchy's theorem their integrals agree. The constant logarithms are analytic on their domains: each argument has the
+form $c-c'^\#$ or $c'^\#-c$ and reaches its cut only if the node $c$ lies directly above the partner $c'^\#$, that is,
+$c-c'^\#\in i[0,\infty)$.
+
+(b) Since $\operatorname{Re}e^s>0$ for $|\operatorname{Im}s|<\pi/2$, the number $a=1/(1+e^s)$ lies in the disc
+$|a-\tfrac12|<\tfrac12$. Thus $\operatorname{Re}a>0$ and $|a|<1$. The poles and their partners are as for real parameters. ``Node $c$ directly above
+partner $c'^\#$'' means $c-c'^\#\in i[0,\infty)$. We check the nine pairs, in six cases, with $t\ge0$ throughout.
+\begin{itemize}[nosep]
+\item $\pole_j-\pole_k^\#$ has imaginary part $-2u-\sin\gamma\cdot(\text{0, 1 or 2})<0$.
+\item $z_0-\pole_1^\#=ae^{-i\gamma}-2iu\in i[0,\infty)$ forces $a=i(2u+t)e^{i\gamma}$, with $\operatorname{Re}a\le0$.
+\item $z_0-\pole_2^\#\in i[0,\infty)$ forces $a=e^{2i\gamma}+i(2u+t)e^{i\gamma}$, with $|a|=|\cos\gamma+i(\sin\gamma+2u+t)|\ge1$.
+\item $\pole_1-z_0^\#\in i[0,\infty)$ forces $a=-i(2u+t)e^{-i\gamma}$, with $\operatorname{Re}a\le0$.
+\item $\pole_2-z_0^\#\in i[0,\infty)$ forces $a=e^{-2i\gamma}-i(2u+t)e^{-i\gamma}$, with $|a|\ge1$.
+\item $z_0-z_0^\#=-2i(a\sin\gamma+u)\in i[0,\infty)$ forces $a\sin\gamma=-u-t/2<0$. This is impossible at $\gamma=0$, and
+  for $\gamma>0$ it gives $\operatorname{Re}a<0$.
+\end{itemize}
+Each case contradicts $\operatorname{Re}a>0$ or $|a|<1$.
+
+(c) Near a given $s_0$, fix an admissible path for $s_0$. It has positive distance from the rays at $s_0$: both are closed,
+the rays lie on finitely many vertical lines, and the path equals $\R$ outside a bounded set. Only $z_0$ and its partner
+move with $s$, and they move continuously; so for $s$ close to $s_0$ the path stays admissible. Along it $H$ is analytic in $s$, with tails dominated uniformly. The integral is therefore analytic in $s$. By (a)
+these local functions agree, and at real $s$ the real axis is admissible and the integral is $\pi\flux$.
+\end{proof}
+
+\input{appE_prefix}
+\end{document}
