@@ -1,9 +1,10 @@
 # A two-pole test of the Liu (2018) conjecture on the norm of the Bergman projection
 
 **Author:** Dave Goel (ORCID: [0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Version:** v3  
+**Version:** v4  
 **Permanent record:** https://mathpreprints.org/KBDAI.XAWFW  
 **Preprint (Zenodo, latest version):** [https://doi.org/10.5281/zenodo.24573670](https://doi.org/10.5281/zenodo.24573670)  
+**Preprint (Zenodo, v4):** [https://doi.org/10.5281/zenodo.25549378](https://doi.org/10.5281/zenodo.25549378)  
 **Preprint (Zenodo, v3):** [https://doi.org/10.5281/zenodo.25533034](https://doi.org/10.5281/zenodo.25533034)  
 **Preprint (Zenodo, v2.06):** [https://doi.org/10.5281/zenodo.25462457](https://doi.org/10.5281/zenodo.25462457)  
 **Preprint (Zenodo, v2.04):** [https://doi.org/10.5281/zenodo.24573671](https://doi.org/10.5281/zenodo.24573671)  
@@ -21,8 +22,8 @@ Lean 4 source: https://github.com/david44hello/paper_liu-2018-conjecture-two-pol
 
 ## Contents
 
-- `paper/Goel_two_pole_test_Liu_2018_conjecture_Bergman_projection_v3.pdf` — Preprint (v3, 37 pages).
-- `paper/tex/` — Complete LaTeX source (`Goel_two_pole_test_Liu_2018_conjecture_Bergman_projection_v3.tex`, `sec6_computer.tex`, `appE_prefix.tex`, and `figures/`).
+- `paper/Goel_two_pole_test_Liu_2018_conjecture_Bergman_projection_v4.pdf` — Preprint (v4, 37 pages).
+- `paper/tex/` — Complete LaTeX source (`Goel_two_pole_test_Liu_2018_conjecture_Bergman_projection_v4.tex`, `sec6_computer.tex`, `appE_prefix.tex`, and `figures/`).
 - `lean/` — Lean 4 formalization with explicit mathematical hypotheses where indicated (byte-identical to tag `v2.05`). See `lean/README.md` for verification instructions.
 - `comparator/` — Independent Lean challenge statements and comparator configuration checking `lean/` (byte-identical to tag `v2.05`).
 - `liu-2018-conjecture-two-pole-test/` — Section 6 interval-arithmetic certificate program, 168-box cover, archived box logs, and checksums (byte-identical to tag `v2.05`).
